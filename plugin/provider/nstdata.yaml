@@ -1,0 +1,29 @@
+identity:
+  author: nstdata-dev
+  name: nstdata-crawl
+  label:
+    en_US: nstdata-crawl
+    zh_Hans: nstdata-crawl
+  description:
+    en_US: Read webpages, prepare knowledge documents, and extract product quotes.
+    zh_Hans: 抓取网页、生成知识库文档和提取商品报价。
+  icon: icon.svg
+  tags: [rag, business]
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Nstdata API Key
+      zh_Hans: Nstdata API Key
+    help:
+      en_US: Use a key with Crawl access. Scrapes use your account's credits.
+      zh_Hans: 请填写已开通 Crawl 的密钥。抓取使用该账户的额度。
+    url: https://app.nstdata.io/
+tools:
+  - tools/scrape.yaml
+  - tools/knowledge_document.yaml
+  - tools/product_quote.yaml
+extra:
+  python:
+    source: provider/nstdata.py

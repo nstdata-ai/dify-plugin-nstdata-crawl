@@ -1,0 +1,32 @@
+identity:
+  author: nstdata-dev
+  name: scrape
+  label:
+    en_US: Scrape webpage
+    zh_Hans: 抓取网页
+description:
+  human:
+    en_US: Get the main text of one public webpage in Markdown.
+    zh_Hans: 输入一个公开网址，返回 Markdown 格式的网页正文。
+  llm: Retrieve the main content of one public HTTP or HTTPS page as Markdown. Each call submits one potentially billable scrape.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Webpage URL
+      zh_Hans: 网页网址
+    human_description:
+      en_US: A public webpage, such as https://example.com/.
+      zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+    llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+extra:
+  python:
+    source: tools/scrape.py
+output_schema:
+  type: object
+  properties:
+    truncated:
+      type: boolean
+      description: True if Nstdata or the plugin returned partial page content.

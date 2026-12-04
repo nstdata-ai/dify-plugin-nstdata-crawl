@@ -1,0 +1,45 @@
+identity:
+  author: nstdata-dev
+  name: knowledge_document
+  label:
+    en_US: Webpage to knowledge document
+    zh_Hans: 网页转知识库文档
+description:
+  human:
+    en_US: Convert one public page into a Markdown file and source-linked passages.
+    zh_Hans: 将一个公开网页整理成可下载的 Markdown 文档和带来源的知识库分段。
+  llm: Prepare one source document for knowledge ingestion. Inspect status before using chunks. Each call submits one potentially billable scrape.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Webpage URL
+      zh_Hans: 网页网址
+    human_description:
+      en_US: A public webpage, such as https://example.com/.
+      zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+    llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+extra:
+  python:
+    source: tools/knowledge_document.py
+output_schema:
+  type: object
+  properties:
+    title:
+      type: string
+    source_url:
+      type: string
+    status:
+      type: string
+      description: ready, partial or empty. Only ready pages produce an ingestible document.
+    truncated:
+      type: boolean
+    chunk_count:
+      type: number
+    chunks:
+      type: array
+      items:
+        type: object
+      description: Reusable passages with ID, headings, text and source citation.

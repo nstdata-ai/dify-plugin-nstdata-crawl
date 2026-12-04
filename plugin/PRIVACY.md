@@ -1,0 +1,21 @@
+# Nstdata Crawl privacy notice
+
+This notice covers the three tools in the Nstdata Crawl plugin for Dify. The workspace operator chooses which public pages to retrieve and which downstream nodes receive the results.
+
+## Credential and outbound requests
+
+Dify manages the user's Nstdata API key as a workspace tool credential. On save, the plugin sends it as an HTTPS header to `mcp.nstdata.io` to check tool availability. Saving the key does not submit a scrape. Each tool invocation sends one public HTTP(S) URL and fixed extraction options to the same host. Nstdata retrieves the page on behalf of the account and may charge its Crawl credits. When Nstdata returns a content reference, the plugin reads it from the same service. The target website does not receive the Nstdata API key from the plugin. Public URLs can themselves include sensitive query parameters. Supply public links intended for retrieval.
+
+## What Dify receives
+
+| Tool | Data returned to the workspace |
+| --- | --- |
+| Scrape webpage | Main-content Markdown and a flag indicating whether content was truncated. |
+| Webpage to knowledge document | For a complete, nonempty document, Markdown text, a downloadable Markdown file and passages with source URLs, headings and content-derived identifiers. Partial or empty documents return status and no ingestible passages. A downstream node controls indexing. |
+| Extract product quote | The source URL, time of observation, available product and offer details, and the supporting price text when the offer can be identified. Ambiguous or partial content produces a review status. |
+
+The plugin processes outputs in memory. It does not maintain a database, write the page or key to its own logs, use analytics, or send extracted data to another extraction or language-model provider. Dify may store credentials, generated files, run history and outputs according to the workspace configuration. Workspace owners control deletion of those copies and any downstream knowledge base, email or export they configure. Nstdata handles the hosted retrieval, account usage and service-side retention under its own policies. For service-side retention or deletion inquiries, contact developer@nstdata.ai. The plugin imposes no separate retention period on either system.
+
+## Retrieval limits
+
+The plugin rejects embedded URL credentials, obvious local hostnames and nonpublic IP literals. DNS and destination redirect checks during retrieval are handled by the hosted service. Requests bearing the workspace key do not follow HTTP redirects. A scrape requests a 30-second upstream timeout. The client budgets 60 seconds for submission and any reference reads and returns up to 32,000 characters. A timeout after submission may consume credits. The plugin does not automatically resubmit the scrape and reports errors without forwarding remote error bodies.

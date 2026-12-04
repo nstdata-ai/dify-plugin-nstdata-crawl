@@ -1,0 +1,35 @@
+identity:
+  author: nstdata-dev
+  name: product_quote
+  label:
+    en_US: Extract product quote
+    zh_Hans: 提取商品报价
+description:
+  human:
+    en_US: Read the selected offer, its original price and availability from a product page.
+    zh_Hans: 提取商品选中规格、标价和库存，保留报价原文和来源。
+  llm: Extract a single listed offer from one public product URL. Treat needs_review as unresolved. Each call submits one potentially billable scrape.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Webpage URL
+      zh_Hans: 网页网址
+    human_description:
+      en_US: A public webpage, such as https://example.com/.
+      zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+    llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+extra:
+  python:
+    source: tools/product_quote.py
+output_schema:
+  type: object
+  properties:
+    quote:
+      type: object
+      description: Selected product and variant, decimal price string, currency when identified, availability, source URL, capture time and price evidence.
+    status:
+      type: string
+      description: observed or needs_review.

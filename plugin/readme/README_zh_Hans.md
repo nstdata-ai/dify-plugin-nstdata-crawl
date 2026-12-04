@@ -18,3 +18,5 @@
 | 提取商品报价 | `quote` 包含选中规格、原始标价、可确认的币种、库存和报价依据。有多种价格或缺少报价时，按 `status=needs_review` 分流。 |
 
 三个工具共用工作区凭据，每次调用各抓取一个网址。知识库索引和多个商品间的比较可以接在工具下游。
+
+插件支持邮箱为 [developer@nstdata.io](mailto:developer@nstdata.io)。[插件数据处理说明](../PRIVACY.md) · [Nstdata 隐私政策](https://www.nstdata.io/privacy)。

@@ -2,11 +2,13 @@
 
 [简体中文](install.zh-CN.md) · English
 
-This walkthrough uses self-hosted Dify Community Edition 1.20.0. You need permission to install integrations, the [0.2.0 plugin package for file installation](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.0/nstdata-crawl-0.2.0.difypkg), and a [Nstdata account](https://app.nstdata.io/) with Crawl access. The screenshots show the English interface. [Watch the installation recording with English narration](nstdata-dify-install.mp4).
+This walkthrough uses self-hosted Dify Community Edition 1.20.0. You need permission to install integrations, the [0.2.1 plugin package for file installation](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.1/nstdata-crawl-0.2.1.difypkg), and a [Nstdata account](https://app.nstdata.io/) with Crawl access. The screenshots show the English interface. [Watch the installation recording with English narration](nstdata-dify-install.mp4).
 
 ## Step 1. Install from GitHub
 
-Open **Integrations → Tools → Tool Plugin → Install → GitHub**. Paste `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`. Continue, select release **v0.2.0** and asset **nstdata-crawl-0.2.0.difypkg**, then confirm **Install**. When the card appears, continue to Step 2.
+Open **Integrations → Tools → Tool Plugin → Install → GitHub**. Paste `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`. Continue, select release **v0.2.1** and asset **nstdata-crawl-0.2.1.difypkg**, then confirm **Install**. When the card appears, continue to Step 2.
+
+The screenshots and the local-file recording below were captured with v0.2.0. Select v0.2.1 when following these steps.
 
 ![Dify shows the GitHub release and its package](images/github/01-github-release.png)
 
@@ -16,15 +18,15 @@ Open **Integrations → Tools → Tool Plugin → Install → GitHub**. Paste `h
 
 The screenshots and recording below show the local-file route.
 
-Open **Integrations → Tools → Tool Plugin**. Click **Install → Local Package File** and select the downloaded `nstdata-crawl-0.2.0.difypkg`.
+Open **Integrations → Tools → Tool Plugin**. Click **Install → Local Package File** and select the downloaded `nstdata-crawl-0.2.1.difypkg`.
 
 ![Install menu with Local Package File in the English Dify interface](images/01-install-menu.png)
 
-Check the name **nstdata-crawl**, author **nstdata-dev** and version **0.2.0**. Click **Install**. Once the plugin runtime has downloaded its dependencies, open the card in **Tool Plugin**.
+Check the name **nstdata-crawl**, author **nstdata-dev** and version **0.2.1**. Click **Install**. Once the plugin runtime has downloaded its dependencies, open the card in **Tool Plugin**.
 
 ![Package confirmation in Dify](images/02-package.png)
 
-This release candidate was installed in a separate self-hosted test workspace that accepts unsigned development packages. Dify Cloud installation has not been tested. To reproduce that test, an administrator can set `FORCE_VERIFYING_SIGNATURE=false` in the isolated Compose project's `docker/.env` and run `docker compose up -d --no-deps --force-recreate plugin_daemon` from its Compose directory. Keep the production workspace’s signing policy in place.
+This package was tested in a separate self-hosted workspace that accepts unsigned development packages. Dify Cloud installation has not been tested. To reproduce that test, an administrator can set `FORCE_VERIFYING_SIGNATURE=false` in the isolated Compose project's `docker/.env` and run `docker compose up -d --no-deps --force-recreate plugin_daemon` from its Compose directory. Keep the production workspace’s signing policy in place.
 
 ## Step 2. Configure your workspace credential
 

@@ -1,12 +1,14 @@
-# 在 Dify 安装 Nstdata Crawl 0.2.0，导入欧洲招采助手
+# 在 Dify 安装 Nstdata Crawl 0.2.1，导入欧洲招采助手
 
 简体中文 · [English](install.en.md)
 
-适用环境为 **Dify Community Edition 1.20.0**。以下操作适用于独立自托管工作区，配图来自 Dify 的实际界面。准备一个有安装权限的工作区账号、[0.2.0 插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.0/nstdata-crawl-0.2.0.difypkg) （从文件安装时使用）和一个开通 Crawl 的 Nstdata API Key。[观看英文配音部署录屏](nstdata-dify-install.mp4)
+适用环境为 **Dify Community Edition 1.20.0**。以下操作适用于独立自托管工作区，配图来自 Dify 的实际界面。准备一个有安装权限的工作区账号、[0.2.1 插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.1/nstdata-crawl-0.2.1.difypkg) （从文件安装时使用）和一个开通 Crawl 的 Nstdata API Key。[观看英文配音部署录屏](nstdata-dify-install.mp4)
 
 ### 第一步　在 Dify 通过 GitHub 安装
 
-打开 **集成 → 工具 → 工具插件 → 安装 → GitHub**，粘贴仓库地址 `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`。点下一步，选择版本 **v0.2.0** 和文件 **nstdata-crawl-0.2.0.difypkg**，核对名称与作者，点击 **安装**。看到工具插件卡片后继续第二步。
+打开 **集成 → 工具 → 工具插件 → 安装 → GitHub**，粘贴仓库地址 `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`。点下一步，选择版本 **v0.2.1** 和文件 **nstdata-crawl-0.2.1.difypkg**，核对名称与作者，点击 **安装**。看到工具插件卡片后继续第二步。
+
+下方截图与本地安装录屏摄于 v0.2.0。操作时请选择本次发布的 v0.2.1。
 
 ![在 Dify 的 GitHub 窗口选中 v0.2.0 和对应的插件包](images/github/01-github-release.zh-CN.png)
 
@@ -14,13 +16,13 @@
 
 #### 也可以从本地文件安装
 
-以下截图和录屏演示从文件安装同一个版本。
+以下截图和录屏演示本地文件安装步骤。
 
-在左侧进入 **集成 → 工具 → 工具插件**。点击页面上方 **安装**，选择 **本地集成包**，在文件选择器中打开下载的 `nstdata-crawl-0.2.0.difypkg`。
+在左侧进入 **集成 → 工具 → 工具插件**。点击页面上方 **安装**，选择 **本地集成包**，在文件选择器中打开下载的 `nstdata-crawl-0.2.1.difypkg`。
 
 ![Dify 中文界面的「安装」和「本地集成包」入口](images/zh-CN/01-install-menu.png)
 
-安装确认框里查看名称 `nstdata-crawl`、作者 `nstdata-dev` 和版本 `0.2.0`，点击 **安装**。首次安装会下载 Python 依赖，保持页面打开。安装完成后回到 **工具插件**，点开插件卡片。
+安装确认框里查看名称 `nstdata-crawl`、作者 `nstdata-dev` 和版本 `0.2.1`，点击 **安装**。首次安装会下载 Python 依赖，保持页面打开。安装完成后回到 **工具插件**，点开插件卡片。
 
 ![中文界面中的安装成功提示及 0.2.0 版本号](images/zh-CN/02-package.png)
 

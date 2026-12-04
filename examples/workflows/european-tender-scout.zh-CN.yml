@@ -12,9 +12,9 @@ dependencies:
 - type: github
   value:
     repo: nstdata-ai/dify-plugin-nstdata-crawl
-    version: v0.2.0
-    package: nstdata-crawl-0.2.0.difypkg
-    github_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.0@ff05a7d4f9e0ef07b33a53d0b80cf045a347c23c61b819f1bd5c9f24057932d8
+    version: v0.2.1
+    package: nstdata-crawl-0.2.1.difypkg
+    github_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.1@f671009ab667868d5995fbc9c76792cf40364e83363f2e19eb387566fe2583d3
 workflow:
   features:
     opening_statement: 告诉我你卖什么，我会找出不同采购单位并附上依据。数据源为欧洲 TED，保留公告当地时区。
@@ -357,7 +357,7 @@ workflow:
             value: '{{#1870000000005.one#}}'
         is_team_authorization: true
         meta: null
-        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.0@ff05a7d4f9e0ef07b33a53d0b80cf045a347c23c61b819f1bd5c9f24057932d8
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.1@f671009ab667868d5995fbc9c76792cf40364e83363f2e19eb387566fe2583d3
         provider_type: builtin
         error_strategy: default-value
         provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
@@ -544,7 +544,7 @@ workflow:
             value: '{{#1870000000005.two#}}'
         is_team_authorization: true
         meta: null
-        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.0@ff05a7d4f9e0ef07b33a53d0b80cf045a347c23c61b819f1bd5c9f24057932d8
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.1@f671009ab667868d5995fbc9c76792cf40364e83363f2e19eb387566fe2583d3
         provider_type: builtin
         error_strategy: default-value
         provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl

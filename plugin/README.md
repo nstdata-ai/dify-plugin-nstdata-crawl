@@ -28,4 +28,4 @@ The plugin requests main content in Markdown. Some pages have no readable text. 
 
 [Source repository](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl) · [Remote MCP documentation](https://github.com/nstdata-ai/nstdata-mcp-server/blob/main/docs/remote.md) · [Privacy](PRIVACY.md) · [Chinese README](readme/README_zh_Hans.md)
 
-Support: developer@nstdata.ai
+Plugin support: [developer@nstdata.io](mailto:developer@nstdata.io). [Nstdata Privacy Policy](https://www.nstdata.io/privacy).

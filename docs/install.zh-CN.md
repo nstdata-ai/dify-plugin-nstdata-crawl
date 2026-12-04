@@ -8,15 +8,15 @@
 
 打开 **集成 → 工具 → 工具插件 → 安装 → GitHub**，粘贴仓库地址 `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`。点下一步，选择版本 **v0.2.1** 和文件 **nstdata-crawl-0.2.1.difypkg**，核对名称与作者，点击 **安装**。看到工具插件卡片后继续第二步。
 
-下方截图与本地安装录屏摄于 v0.2.0。操作时请选择本次发布的 v0.2.1。
+如果下拉列表只有旧版本，可以先核对 [GitHub 最新发行版](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/latest)。Dify 的版本列表可能暂时使用缓存。稍后重试，或下载 v0.2.1 的附件，按下方步骤从文件安装。
 
-![在 Dify 的 GitHub 窗口选中 v0.2.0 和对应的插件包](images/github/01-github-release.zh-CN.png)
+![在 Dify 的 GitHub 窗口选中 v0.2.1 和对应的插件包](images/github/01-github-release.zh-CN.png)
 
 ![从 GitHub 安装后，工作区列出三个工具](images/github/03-installed-tools.zh-CN.png)
 
 #### 也可以从本地文件安装
 
-以下截图和录屏演示本地文件安装步骤。
+以下本地文件安装截图和录屏摄于 v0.2.0。按相同步骤选择 v0.2.1 的插件包即可。
 
 在左侧进入 **集成 → 工具 → 工具插件**。点击页面上方 **安装**，选择 **本地集成包**，在文件选择器中打开下载的 `nstdata-crawl-0.2.1.difypkg`。
 

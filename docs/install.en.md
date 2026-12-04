@@ -8,7 +8,7 @@ This walkthrough uses self-hosted Dify Community Edition 1.20.0. You need permis
 
 Open **Integrations → Tools → Tool Plugin → Install → GitHub**. Paste `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`. Continue, select release **v0.2.1** and asset **nstdata-crawl-0.2.1.difypkg**, then confirm **Install**. When the card appears, continue to Step 2.
 
-The screenshots and the local-file recording below were captured with v0.2.0. Select v0.2.1 when following these steps.
+If only an older version appears, check the [latest GitHub release](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/latest). Dify can temporarily show a cached list. You can try again later or install the attached file using the steps below.
 
 ![Dify shows the GitHub release and its package](images/github/01-github-release.png)
 
@@ -16,7 +16,7 @@ The screenshots and the local-file recording below were captured with v0.2.0. Se
 
 ### Install the same release from a file
 
-The screenshots and recording below show the local-file route.
+The local-file screenshots and recording use v0.2.0. Select the v0.2.1 file when following the same steps.
 
 Open **Integrations → Tools → Tool Plugin**. Click **Install → Local Package File** and select the downloaded `nstdata-crawl-0.2.1.difypkg`.
 

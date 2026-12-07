@@ -7,7 +7,7 @@ identity:
   description:
     en_US: Read webpages, prepare knowledge documents, and extract product quotes.
     zh_Hans: 抓取网页、生成知识库文档和提取商品报价。
-  icon: icon.svg
+  icon: icon.png
   tags: [rag, business]
 credentials_for_provider:
   api_key:

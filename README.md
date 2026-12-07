@@ -4,10 +4,12 @@ English · [简体中文](README.zh-CN.md)
 
 Turn a public webpage into Markdown, a source-linked knowledge document, or a product quote in a Dify workflow. All three tools use the hosted Nstdata Crawl MCP and one workspace API key.
 
-## Install v0.2.1 from GitHub
+Search for **Nstdata Crawl** in Dify Marketplace to install the currently approved version. [Open the Marketplace listing](https://marketplace.dify.ai/plugin/nstdata-dev/nstdata-crawl)
+
+## Install v0.2.2 from GitHub
 
 1. Open **Integrations → Tools → Tool Plugin → Install → GitHub** in your Dify workspace. Enter `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`.
-2. Select **v0.2.1**, choose **nstdata-crawl-0.2.1.difypkg**, and confirm installation. You can also download the same file and select **Local Package File**. This release is unsigned. Use a self-hosted workspace whose installation policy accepts it. [Download the release asset](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.1/nstdata-crawl-0.2.1.difypkg).
+2. Select **v0.2.2**, choose **nstdata-crawl-0.2.2.difypkg**, and confirm installation. You can also download the same file and select **Local Package File**. This release is unsigned. Use a self-hosted workspace whose installation policy accepts it. [Download the release asset](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.2/nstdata-crawl-0.2.2.difypkg).
 3. Open **nstdata-crawl → API Key Authorization Configuration** and save a key with Crawl access. The plugin runtime needs outbound HTTPS access to `mcp.nstdata.io`. [Get a key](https://app.nstdata.io/).
 4. Create a workflow with **User Input → Scrape webpage → Output**. Give the tool `https://example.com/`, bind Output to the tool’s `text`, and run it. The Markdown should contain **Example Domain**. [Illustrated setup guide](docs/install.en.md).
 
@@ -29,7 +31,7 @@ Enter **MRI equipment** or **Fire alarm installation**. The workflow searches th
 
 Download the YAML and open **Studio → Import App → From File**. After import, select your own plugin credential. The examples include no credentials.
 
-[Download English workflow](https://raw.githubusercontent.com/nstdata-ai/dify-plugin-nstdata-crawl/v0.2.1/examples/workflows/european-tender-scout.en.yml) · [Workflow walkthrough](docs/european-tenders.en.md) · [Example MRI results](examples/results/mri-equipment.en.md) · [Example fire alarm results](examples/results/fire-alarm-installation.en.md) · [Installation video, local-file method](docs/nstdata-dify-install.mp4)
+[Download English workflow](https://raw.githubusercontent.com/nstdata-ai/dify-plugin-nstdata-crawl/v0.2.2/examples/workflows/european-tender-scout.en.yml) · [Workflow walkthrough](docs/european-tenders.en.md) · [Example MRI results](examples/results/mri-equipment.en.md) · [Example fire alarm results](examples/results/fire-alarm-installation.en.md) · [Installation video, local-file method](docs/nstdata-dify-install.mp4)
 
 ## Develop and package
 

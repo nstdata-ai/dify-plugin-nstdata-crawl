@@ -1,4 +1,4 @@
-version: 0.2.1
+version: 0.2.2
 type: plugin
 author: nstdata-dev
 name: nstdata-crawl
@@ -8,7 +8,7 @@ label:
 description:
   en_US: Read webpages, prepare knowledge documents, and extract product quotes with Nstdata Crawl.
   zh_Hans: 使用 Nstdata Crawl 抓取网页、生成知识库文档和提取商品报价。
-icon: icon.svg
+icon: icon.png
 created_at: "2026-11-25T00:00:00Z"
 repo: https://github.com/nstdata-ai/dify-plugin-nstdata-crawl
 contact: developer@nstdata.io

@@ -1,14 +1,16 @@
-# 在 Dify 安装 Nstdata Crawl 0.2.1，导入欧洲招采助手
+# 在 Dify 安装 Nstdata Crawl 0.2.2，导入欧洲招采助手
 
 简体中文 · [English](install.en.md)
 
-适用环境为 **Dify Community Edition 1.20.0**。以下操作适用于独立自托管工作区，配图来自 Dify 的实际界面。准备一个有安装权限的工作区账号、[0.2.1 插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.1/nstdata-crawl-0.2.1.difypkg) （从文件安装时使用）和一个开通 Crawl 的 Nstdata API Key。[观看英文配音部署录屏](nstdata-dify-install.mp4)
+适用环境为 **Dify Community Edition 1.20.0**。以下操作适用于独立自托管工作区，配图来自 Dify 的实际界面。准备一个有安装权限的工作区账号、[0.2.2 插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.2/nstdata-crawl-0.2.2.difypkg) （从文件安装时使用）和一个开通 Crawl 的 Nstdata API Key。[观看英文配音部署录屏](nstdata-dify-install.mp4)
 
 ### 第一步　在 Dify 通过 GitHub 安装
 
-打开 **集成 → 工具 → 工具插件 → 安装 → GitHub**，粘贴仓库地址 `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`。点下一步，选择版本 **v0.2.1** 和文件 **nstdata-crawl-0.2.1.difypkg**，核对名称与作者，点击 **安装**。看到工具插件卡片后继续第二步。
+打开 **集成 → 工具 → 工具插件 → 安装 → GitHub**，粘贴仓库地址 `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`。点下一步，选择版本 **v0.2.2** 和文件 **nstdata-crawl-0.2.2.difypkg**，核对名称与作者，点击 **安装**。看到工具插件卡片后继续第二步。
 
-如果下拉列表只有旧版本，可以先核对 [GitHub 最新发行版](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/latest)。Dify 的版本列表可能暂时使用缓存。稍后重试，或下载 v0.2.1 的附件，按下方步骤从文件安装。
+如果下拉列表只有旧版本，可以先核对 [GitHub 最新发行版](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/latest)。Dify 的版本列表可能暂时使用缓存。稍后重试，或下载 v0.2.2 的附件，按下方步骤从文件安装。
+
+GitHub 安装截图摄于 v0.2.1。选择此次发布的 v0.2.2 即可。
 
 ![在 Dify 的 GitHub 窗口选中 v0.2.1 和对应的插件包](images/github/01-github-release.zh-CN.png)
 
@@ -16,13 +18,13 @@
 
 #### 也可以从本地文件安装
 
-以下本地文件安装截图和录屏摄于 v0.2.0。按相同步骤选择 v0.2.1 的插件包即可。
+以下本地文件安装截图和录屏摄于 v0.2.0。按相同步骤选择 v0.2.2 的插件包即可。
 
-在左侧进入 **集成 → 工具 → 工具插件**。点击页面上方 **安装**，选择 **本地集成包**，在文件选择器中打开下载的 `nstdata-crawl-0.2.1.difypkg`。
+在左侧进入 **集成 → 工具 → 工具插件**。点击页面上方 **安装**，选择 **本地集成包**，在文件选择器中打开下载的 `nstdata-crawl-0.2.2.difypkg`。
 
 ![Dify 中文界面的「安装」和「本地集成包」入口](images/zh-CN/01-install-menu.png)
 
-安装确认框里查看名称 `nstdata-crawl`、作者 `nstdata-dev` 和版本 `0.2.1`，点击 **安装**。首次安装会下载 Python 依赖，保持页面打开。安装完成后回到 **工具插件**，点开插件卡片。
+安装确认框里查看名称 `nstdata-crawl`、作者 `nstdata-dev` 和版本 `0.2.2`，点击 **安装**。首次安装会下载 Python 依赖，保持页面打开。安装完成后回到 **工具插件**，点开插件卡片。
 
 ![中文界面中的安装成功提示及 0.2.0 版本号](images/zh-CN/02-package.png)
 

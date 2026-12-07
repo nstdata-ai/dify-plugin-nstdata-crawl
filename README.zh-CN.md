@@ -4,10 +4,12 @@
 
 把公开网页接进 Dify 工作流。给插件一个网址，就能获得 Markdown 正文、带原文出处的知识库文档，或某个商品规格的报价。三个工具共用工作区凭据，通过 Nstdata 云托管 Crawl MCP 抓取网页。
 
-## 从 GitHub 安装 v0.2.1
+在 Dify 市场中搜索 **Nstdata Crawl** 即可安装当前获批版本。[打开官方市场](https://marketplace.dify.ai/plugin/nstdata-dev/nstdata-crawl)
+
+## 从 GitHub 安装 v0.2.2
 
 1. 在 Dify 打开 **集成 → 工具 → 工具插件 → 安装 → GitHub**，粘贴仓库地址 `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`。
-2. 选择 **v0.2.1**，再选择 **nstdata-crawl-0.2.1.difypkg**，确认安装。也可以下载同一文件，在 Dify 选择「本地集成包」。这个发行包未签名，请使用允许安装它的自托管工作区。[下载插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.1/nstdata-crawl-0.2.1.difypkg)。
+2. 选择 **v0.2.2**，再选择 **nstdata-crawl-0.2.2.difypkg**，确认安装。也可以下载同一文件，在 Dify 选择「本地集成包」。这个发行包未签名，请使用允许安装它的自托管工作区。[下载插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.2/nstdata-crawl-0.2.2.difypkg)。
 3. 打开 **nstdata-crawl → API Key 授权配置**，填入有 Crawl 权限的 Key 并保存。插件运行环境需要能通过 HTTPS 访问 `mcp.nstdata.io`。[获取 Key](https://app.nstdata.io/)。
 4. 在工作室新建 **用户输入 → 抓取网页 → 输出**，将网址设为 `https://example.com/`，把工具的 `text` 连到输出。运行后，Markdown 中应能看到 **Example Domain**。[图文安装教程](docs/install.zh-CN.md)。
 
@@ -29,7 +31,7 @@
 
 下载 YAML，在 **工作室 → 导入应用 → 从文件** 选择模板，导入后选择你自己的工作区凭据。模板不含任何 Key。
 
-[下载中文工作流](https://raw.githubusercontent.com/nstdata-ai/dify-plugin-nstdata-crawl/v0.2.1/examples/workflows/european-tender-scout.zh-CN.yml) · [工作流图解](docs/european-tenders.zh-CN.md) · [医疗设备示例](examples/results/mri-equipment.zh-CN.md) · [建筑消防示例](examples/results/fire-alarm-installation.zh-CN.md) · [安装录屏，演示本地文件方式](docs/nstdata-dify-install.mp4)
+[下载中文工作流](https://raw.githubusercontent.com/nstdata-ai/dify-plugin-nstdata-crawl/v0.2.2/examples/workflows/european-tender-scout.zh-CN.yml) · [工作流图解](docs/european-tenders.zh-CN.md) · [医疗设备示例](examples/results/mri-equipment.zh-CN.md) · [建筑消防示例](examples/results/fire-alarm-installation.zh-CN.md) · [安装录屏，演示本地文件方式](docs/nstdata-dify-install.mp4)
 
 ## 开发与打包
 

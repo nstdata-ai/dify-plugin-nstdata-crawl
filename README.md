@@ -4,14 +4,11 @@ English · [简体中文](README.zh-CN.md)
 
 Turn a public webpage into Markdown, a source-linked knowledge document, or a product quote in a Dify workflow. All three tools use the hosted Nstdata Crawl MCP and one workspace API key.
 
-Search for **Nstdata Crawl** in Dify Marketplace to install the currently approved version. [Open the Marketplace listing](https://marketplace.dify.ai/plugin/nstdata-dev/nstdata-crawl)
+## Install from Dify Marketplace
 
-## Install v0.2.2 from GitHub
-
-1. Open **Integrations → Tools → Tool Plugin → Install → GitHub** in your Dify workspace. Enter `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`.
-2. Select **v0.2.2**, choose **nstdata-crawl-0.2.2.difypkg**, and confirm installation. You can also download the same file and select **Local Package File**. This release is unsigned. Use a self-hosted workspace whose installation policy accepts it. [Download the release asset](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.2/nstdata-crawl-0.2.2.difypkg).
-3. Open **nstdata-crawl → API Key Authorization Configuration** and save a key with Crawl access. The plugin runtime needs outbound HTTPS access to `mcp.nstdata.io`. [Get a key](https://app.nstdata.io/).
-4. Create a workflow with **User Input → Scrape webpage → Output**. Give the tool `https://example.com/`, bind Output to the tool’s `text`, and run it. The Markdown should contain **Example Domain**. [Illustrated setup guide](docs/install.en.md).
+1. Search for **Nstdata Crawl**, select **nstdata-crawl** by **nstdata-dev**, and click **Install**. [Marketplace listing](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl)
+2. Open **API Key Authorization Configuration** on the plugin and save a Nstdata key with Crawl access. [Get a key](https://app.nstdata.io/)
+3. Run **Scrape webpage** on `https://example.com/` and read the Markdown from `text`. [Illustrated installation guide and alternative methods](docs/install.en.md)
 
 ## Choose a tool
 
@@ -23,15 +20,13 @@ Search for **Nstdata Crawl** in Dify Marketplace to install the currently approv
 
 Each call takes one URL and submits one potentially billable scrape. The plugin follows content references and returns up to 32,000 Unicode characters. It reports truncation and does not automatically resubmit a timed-out scrape. [Privacy and data handling](plugin/PRIVACY.md). [Nstdata Privacy Policy](https://www.nstdata.io/privacy) · [Plugin support](mailto:developer@nstdata.io).
 
-## Try the European Tender Scout
+## Try the European tender workflows
 
-Enter **MRI equipment** or **Fire alarm installation**. The workflow searches the EU’s TED procurement index, chooses up to two distinct buyers, then uses Crawl to check their notices. Each brief includes a source link, the published deadline when available, and relevant terms. When notice text is unavailable, it labels what came from the index.
+[Find notices with Scout](examples/workflows/european-tender-scout.en.yml) to see current opportunities and their sources. [Track changes with Watch](examples/workflows/european-tender-watch.en.yml) to establish a baseline, then see new notices and revised deadlines for your category. Download an English YAML file, import it in Studio, then select your workspace credential. [Workflow files and import steps](docs/european-tenders.en.md)
 
-![European tender workflow, from a product query to two source-linked buyer briefs](docs/images/en/05-europe-flow.png)
+![European Tender Scout workflow](docs/images/en/05-europe-flow.png)
 
-Download the YAML and open **Studio → Import App → From File**. After import, select your own plugin credential. The examples include no credentials.
-
-[Download English workflow](https://raw.githubusercontent.com/nstdata-ai/dify-plugin-nstdata-crawl/v0.2.2/examples/workflows/european-tender-scout.en.yml) · [Workflow walkthrough](docs/european-tenders.en.md) · [Example MRI results](examples/results/mri-equipment.en.md) · [Example fire alarm results](examples/results/fire-alarm-installation.en.md) · [Installation video, local-file method](docs/nstdata-dify-install.mp4)
+[Recorded MRI example](examples/results/mri-equipment.en.md) · [Recorded fire alarm example](examples/results/fire-alarm-installation.en.md)
 
 ## Develop and package
 

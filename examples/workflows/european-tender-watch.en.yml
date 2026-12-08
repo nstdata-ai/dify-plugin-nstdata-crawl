@@ -1,0 +1,1661 @@
+version: 0.7.0
+kind: app
+app:
+  name: European Tender Watch
+  mode: advanced-chat
+  description: Follow a CPV category and compare new or revised public procurement notices against your last successful
+    check.
+  icon_type: emoji
+  icon: 🌐
+  icon_background: '#E0F2F1'
+  use_icon_as_answer_icon: true
+dependencies:
+- type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+workflow:
+  features:
+    opening_statement: Follow a procurement category to build a baseline. Check for changes in the same conversation.
+      Start another conversation to follow a second category.
+    suggested_questions:
+    - Follow MRI equipment
+    - Follow fire alarm installation
+    - Check for updates
+    - My subscription
+    suggested_questions_after_answer:
+      enabled: false
+    retriever_resource:
+      enabled: false
+    file_upload:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    text_to_speech:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+  graph:
+    nodes:
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000000'
+      positionAbsolute:
+        x: -900
+        y: 0
+      data:
+        desc: ''
+        type: start
+        title: Start a buyer search
+        variables: []
+        selected: false
+      position:
+        x: -900
+        y: 0
+      type: custom
+      height: 73
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000001'
+      positionAbsolute:
+        x: 312
+        y: 0
+      data:
+        code: "import re,json\nfrom datetime import datetime,timedelta,timezone\ndef main(query):\n    help='Try\
+          \ MRI equipment, Fire alarm installation, or CPV followed by an eight-digit code, such as CPV 33113000.\
+          \ The search covers competition notices published on TED in the last 90 days.'\n    q=' '.join(query.split());\
+          \ cpv={'mri equipment':'33113000','mri':'33113000','magnetic resonance imaging equipment':'33113000','fire\
+          \ alarm installation':'45312100'}.get(q.casefold())\n    if not cpv:\n        m=re.fullmatch(r'(?i:CPV)\\\
+          s+(\\d{8})',q);cpv=m[1] if m else None\n    if not cpv:return {'ok':'no','request':'','term':'','help':help}\n\
+          \    today=datetime.now(timezone(timedelta(hours=1))).date()\n    qry='classification-cpv = '+cpv+'\
+          \ AND form-type = competition AND publication-date >= '+(today-timedelta(days=89)).strftime('%Y%m%d')+'\
+          \ AND publication-date <= '+today.strftime('%Y%m%d')+' SORT BY publication-date DESC'\n    fields='publication-number\
+          \ publication-date notice-title buyer-name buyer-country notice-type deadline-receipt-tender-date-lot\
+          \ deadline-receipt-tender-time-lot title-lot procedure-identifier'.split()\n    return {'ok':'yes','request':json.dumps({'query':qry,'fields':fields,'page':1,'limit':20}),'term':cpv,'help':help}\n"
+        code_language: python3
+        desc: ''
+        title: Map the product to a CPV code
+        outputs:
+          ok:
+            type: string
+            children: null
+          request:
+            type: string
+            children: null
+          term:
+            type: string
+            children: null
+          help:
+            type: string
+            children: null
+        type: code
+        variables:
+        - variable: query
+          value_selector:
+          - sys
+          - query
+        selected: false
+      position:
+        y: 0
+        x: 312
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000002'
+      positionAbsolute:
+        x: 624
+        y: 0
+      data:
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: valid-cond
+            varType: string
+            variable_selector:
+            - '1870000000001'
+            - ok
+            comparison_operator: is
+            value: 'yes'
+        desc: ''
+        title: Is the query supported?
+        type: if-else
+        selected: false
+      position:
+        y: 0
+        x: 624
+      type: custom
+      height: 124
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000003'
+      positionAbsolute:
+        x: 936
+        y: 280
+      data:
+        answer: '{{#1870000000001.help#}}'
+        desc: ''
+        title: Show supported inputs
+        type: answer
+        variables: []
+        selected: false
+      position:
+        y: 280
+        x: 936
+      type: custom
+      height: 103
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000004'
+      positionAbsolute:
+        x: 936
+        y: 0
+      data:
+        type: http-request
+        title: Search TED notices
+        method: post
+        url: https://api.ted.europa.eu/v3/notices/search
+        headers: 'Content-Type: application/json'
+        params: ''
+        authorization:
+          type: no-auth
+        timeout:
+          connect: 15
+          read: 35
+          write: 15
+        ssl_verify: true
+        error_strategy: default-value
+        default_value:
+        - key: body
+          type: string
+          value: ''
+        - key: status_code
+          type: number
+          value: 0
+        body:
+          type: raw-text
+          data:
+          - type: text
+            value: '{{#1870000000001.request#}}'
+      position:
+        y: 0
+        x: 936
+      type: custom
+      height: 173
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000005'
+      positionAbsolute:
+        x: 1560
+        y: 0
+      data:
+        code: "import json,re\nfrom datetime import datetime,timezone\ndef main(body,status,term):\n    def out(summary,rows):\n\
+          \        def get(i,k,default):return rows[i][k] if len(rows)>i else default\n        return dict(count=str(len(rows)),one=get(0,'direct',''),two=get(1,'direct',''),c1=json.dumps(rows[0]\
+          \ if rows else {},ensure_ascii=False),c2=json.dumps(rows[1] if len(rows)>1 else {},ensure_ascii=False),summary=summary)\n\
+          \    try:\n        d=json.loads(body)\n        if int(status)!=200 or 'notices' not in d:raise ValueError()\n\
+          \    except (TypeError,ValueError):return out('TED search was unavailable. Try again later. This response\
+          \ does not establish whether opportunities exist.',[])\n    def labels(value):\n        if not isinstance(value,dict)\
+          \ or not value:return []\n        v=value.get('eng') or next(iter(value.values()));return v if isinstance(v,list)\
+          \ else [v]\n    def single(value):return value[0] if isinstance(value,list) and len(value)==1 else ''\n\
+          \    rows=[];procedures=set()\n    for n in d['notices']:\n        ident=n.get('publication-number','')\n\
+          \        if not re.fullmatch(r'\\d+-\\d{4}',ident):continue\n        proc=n.get('procedure-identifier')\
+          \ or ident\n        if proc in procedures:continue\n        procedures.add(proc)\n        lots=labels(n.get('title-lot'));\
+          \ day=single(n.get('deadline-receipt-tender-date-lot'));hour=single(n.get('deadline-receipt-tender-time-lot'));\
+          \ deadline=''\n        # TED search flattens lot fields. Only join the date and time for a single titled\
+          \ lot.\n        if len(lots)==1 and day and hour and re.fullmatch(r'\\d\\d:\\d\\d:\\d\\d(?:Z|[+-]\\\
+          d\\d:\\d\\d)',hour):\n            try:deadline=datetime.fromisoformat(day[:10]+'T'+hour.replace('Z','+00:00')).isoformat()\n\
+          \            except ValueError:pass\n        org=' / '.join(labels(n.get('buyer-name')))\n        if\
+          \ not org:continue\n        date=n.get('publication-date','')[:10]\n        rows.append(dict(id=ident,buyer=org,location=',\
+          \ '.join(n.get('buyer-country') or []),title=' – '.join(str(next(iter(labels({'eng':(n.get('notice-title')\
+          \ or {}).get('eng') or []})), '')).split(' – ')[:2]) or 'Public procurement notice',date=date,deadline=deadline,lot=lots[0]\
+          \ if len(lots)==1 else '',url='https://ted.europa.eu/en/notice/-/detail/'+ident,direct='https://ted.europa.eu/en/notice/'+ident+'/html'))\n\
+          \    now=datetime.now(timezone.utc)\n    rows.sort(key=lambda r:(bool(r['deadline'] and datetime.fromisoformat(r['deadline'])>now),r['date']),reverse=True)\n\
+          \    picked=[];organizations=set()\n    for r in rows:\n        if r['buyer'] in organizations:continue\n\
+          \        picked.append(r);organizations.add(r['buyer'])\n        if len(picked)==2:break\n    summary='##\
+          \ European public procurement · CPV '+term+'\\n\\nCompetition notices published in the last 90 days:\
+          \ '+str(d.get('totalNoticeCount','unknown'))+'. Latest notices checked: '+str(len(d['notices']))+'.\
+          \ Duplicate procedures were removed. Distinct buyers with a verifiable upcoming single-lot deadline\
+          \ are prioritized.'\n    if d.get('timedOut'):summary+=' TED reported a timeout. The result set may\
+          \ be incomplete.'\n    if not picked:summary+='\\n\\nNo qualifying buyers were found in the notices\
+          \ checked.'\n    return out(summary,picked)\n"
+        code_language: python3
+        desc: ''
+        title: Select notices from distinct buyers
+        outputs:
+          count:
+            type: string
+            children: null
+          one:
+            type: string
+            children: null
+          two:
+            type: string
+            children: null
+          c1:
+            type: string
+            children: null
+          c2:
+            type: string
+            children: null
+          summary:
+            type: string
+            children: null
+        type: code
+        variables:
+        - variable: body
+          value_selector:
+          - '1870000000004'
+          - body
+        - variable: status
+          value_selector:
+          - '1870000000004'
+          - status_code
+        - variable: term
+          value_selector:
+          - '1870000000001'
+          - term
+        selected: false
+      position:
+        y: 0
+        x: 1560
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000006'
+      positionAbsolute:
+        x: 1872
+        y: 0
+      data:
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: empty-cond
+            varType: string
+            variable_selector:
+            - '1870000000005'
+            - count
+            comparison_operator: is
+            value: '0'
+        desc: ''
+        title: Any buyers found?
+        type: if-else
+        selected: false
+      position:
+        y: 0
+        x: 1872
+      type: custom
+      height: 124
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000007'
+      positionAbsolute:
+        x: 2184
+        y: 280
+      data:
+        answer: '{{#1870000000005.summary#}}'
+        desc: ''
+        title: Report the search outcome
+        type: answer
+        variables: []
+        selected: false
+      position:
+        y: 280
+        x: 2184
+      type: custom
+      height: 103
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000008'
+      positionAbsolute:
+        x: 2184
+        y: 0
+      data:
+        tool_node_version: '2'
+        desc: ''
+        retry_config:
+          max_retries: 0
+          retry_interval: 0
+          retry_enabled: false
+        tool_configurations: {}
+        provider_show_name: nstdata-crawl
+        params:
+          url: ''
+        tool_description: Read the main text of a public webpage as Markdown.
+        default_value:
+        - value: ''
+          type: string
+          key: text
+        - value: 0
+          type: number
+          key: truncated
+        provider_name: nstdata-dev/nstdata-crawl/nstdata-crawl
+        tool_name: scrape
+        tool_parameters:
+          url:
+            type: mixed
+            value: '{{#1870000000005.one#}}'
+        is_team_authorization: true
+        meta: null
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+        provider_type: builtin
+        error_strategy: default-value
+        provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
+        paramSchemas:
+        - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+          human_description:
+            en_US: A public webpage, such as https://example.com/.
+          form: llm
+          multiple: false
+          template: null
+          scope: null
+          name: url
+          label:
+            en_US: Webpage URL
+          placeholder: null
+          options: []
+          min: null
+          default: null
+          auto_generate: null
+          required: true
+          input_schema: null
+          type: string
+          max: null
+          precision: null
+        plugin_id: nstdata-dev/nstdata-crawl
+        title: Crawl the first notice
+        tool_label: Scrape webpage
+        type: tool
+        selected: false
+      position:
+        y: 0
+        x: 2184
+      type: custom
+      height: 88
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000009'
+      positionAbsolute:
+        x: 2496
+        y: 0
+      data:
+        code: "import json,re\nfrom datetime import datetime,timezone\ndef main(meta,body,partial):\n    c=json.loads(meta);\
+          \ deadline=c['deadline']; date='A single-lot submission deadline could not be verified. Check the relevant\
+          \ lot in the original notice.'\n    if deadline:\n        dt=datetime.fromisoformat(deadline); date=dt.strftime('%Y-%m-%d\
+          \ %H:%M')+' UTC'+deadline[-6:]+' (time zone as published)'\n    lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED\
+          \ notice: '+c['id']+' · Published: '+c['date'],'**Submission deadline**  '+date]\n    if c['lot']:lines.append('Single\
+          \ lot. See the original notice for its full specification.')\n    clean=' '.join((body or '').split())\n\
+          \    if clean and str(partial).lower() not in ('true','1') and c['id'] in clean and not re.search(r'verify\
+          \ that you are not a robot|JavaScript is disabled',clean,re.I):\n        raw=body.replace('\\xa0','\
+          \ ')\n        def field(text,key):\n            m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\\
+          n]+)',text)\n            return m[1].strip() if m else ''\n        detail=field(raw,'Description')\n\
+          \        lines.append('Crawl verified the notice body. The original notice links to the procurement\
+          \ terms.')\n        if c['lot']:\n            lang=field(raw,'Languages in which tenders or requests\
+          \ to participate may be submitted')\n            if lang:lines.append('Tender language: '+lang)\n  \
+          \          section=raw.partition('\\nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n           \
+          \ fields=[]\n            for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):\n\
+          \                name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category\
+          \ of award weight criterion')\n                if name and number and mode in ('Weight (percentage,\
+          \ exact)','Weight (points, exact)'):\n                    fields.append('Criterion '+str(len(fields)+1)+':\
+          \ '+number+('%' if 'percentage' in mode else ' points'))\n            if fields:lines.append('Award\
+          \ criteria: '+' / '.join(fields[:8]))\n    else:lines.append('The full notice text could not be verified.\
+          \ Project details and dates above come from TED’s structured record.')\n    lines+=['**Suggested next\
+          \ step**  '+('Check technical requirements, tender language, the submission portal and any amendments\
+          \ before deciding whether to bid.' if deadline and dt>datetime.now(timezone.utc) else 'Check dates in\
+          \ the latest lot documents. Past deadlines can still help you research the buyer and future needs.'),'[Open\
+          \ the original TED notice]('+c['url']+')']\n    return {'card':'\\n\\n'.join(lines)}\n"
+        code_language: python3
+        desc: ''
+        title: Build the buyer brief
+        outputs:
+          card:
+            type: string
+            children: null
+        type: code
+        variables:
+        - variable: meta
+          value_selector:
+          - '1870000000005'
+          - c1
+        - variable: partial
+          value_selector:
+          - '1870000000008'
+          - truncated
+        - variable: body
+          value_selector:
+          - '1870000000008'
+          - text
+        selected: false
+      position:
+        y: 0
+        x: 2496
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000010'
+      positionAbsolute:
+        x: 2808
+        y: 0
+      data:
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: two-cond
+            varType: string
+            variable_selector:
+            - '1870000000005'
+            - count
+            comparison_operator: is
+            value: '2'
+        desc: ''
+        title: Second buyer available?
+        type: if-else
+        selected: false
+      position:
+        y: 0
+        x: 2808
+      type: custom
+      height: 124
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000011'
+      positionAbsolute:
+        x: 3120
+        y: 280
+      data:
+        answer: '{{#1870000000005.summary#}}
+
+
+          {{#1870000000009.card#}}'
+        desc: ''
+        title: Show one buyer
+        type: answer
+        variables: []
+        selected: false
+      position:
+        y: 280
+        x: 3120
+      type: custom
+      height: 121
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000012'
+      positionAbsolute:
+        x: 3120
+        y: 0
+      data:
+        tool_node_version: '2'
+        desc: ''
+        retry_config:
+          max_retries: 0
+          retry_interval: 0
+          retry_enabled: false
+        tool_configurations: {}
+        provider_show_name: nstdata-crawl
+        params:
+          url: ''
+        tool_description: Read the main text of a public webpage as Markdown.
+        default_value:
+        - value: ''
+          type: string
+          key: text
+        - value: 0
+          type: number
+          key: truncated
+        provider_name: nstdata-dev/nstdata-crawl/nstdata-crawl
+        tool_name: scrape
+        tool_parameters:
+          url:
+            type: mixed
+            value: '{{#1870000000005.two#}}'
+        is_team_authorization: true
+        meta: null
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+        provider_type: builtin
+        error_strategy: default-value
+        provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
+        paramSchemas:
+        - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+          human_description:
+            en_US: A public webpage, such as https://example.com/.
+          form: llm
+          multiple: false
+          template: null
+          scope: null
+          name: url
+          label:
+            en_US: Webpage URL
+          placeholder: null
+          options: []
+          min: null
+          default: null
+          auto_generate: null
+          required: true
+          input_schema: null
+          type: string
+          max: null
+          precision: null
+        plugin_id: nstdata-dev/nstdata-crawl
+        title: Crawl the second notice
+        tool_label: Scrape webpage
+        type: tool
+        selected: false
+      position:
+        y: 0
+        x: 3120
+      type: custom
+      height: 88
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000013'
+      positionAbsolute:
+        x: 3432
+        y: 0
+      data:
+        code: "import json,re\nfrom datetime import datetime,timezone\ndef main(meta,body,partial):\n    c=json.loads(meta);\
+          \ deadline=c['deadline']; date='A single-lot submission deadline could not be verified. Check the relevant\
+          \ lot in the original notice.'\n    if deadline:\n        dt=datetime.fromisoformat(deadline); date=dt.strftime('%Y-%m-%d\
+          \ %H:%M')+' UTC'+deadline[-6:]+' (time zone as published)'\n    lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED\
+          \ notice: '+c['id']+' · Published: '+c['date'],'**Submission deadline**  '+date]\n    if c['lot']:lines.append('Single\
+          \ lot. See the original notice for its full specification.')\n    clean=' '.join((body or '').split())\n\
+          \    if clean and str(partial).lower() not in ('true','1') and c['id'] in clean and not re.search(r'verify\
+          \ that you are not a robot|JavaScript is disabled',clean,re.I):\n        raw=body.replace('\\xa0','\
+          \ ')\n        def field(text,key):\n            m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\\
+          n]+)',text)\n            return m[1].strip() if m else ''\n        detail=field(raw,'Description')\n\
+          \        lines.append('Crawl verified the notice body. The original notice links to the procurement\
+          \ terms.')\n        if c['lot']:\n            lang=field(raw,'Languages in which tenders or requests\
+          \ to participate may be submitted')\n            if lang:lines.append('Tender language: '+lang)\n  \
+          \          section=raw.partition('\\nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n           \
+          \ fields=[]\n            for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):\n\
+          \                name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category\
+          \ of award weight criterion')\n                if name and number and mode in ('Weight (percentage,\
+          \ exact)','Weight (points, exact)'):\n                    fields.append('Criterion '+str(len(fields)+1)+':\
+          \ '+number+('%' if 'percentage' in mode else ' points'))\n            if fields:lines.append('Award\
+          \ criteria: '+' / '.join(fields[:8]))\n    else:lines.append('The full notice text could not be verified.\
+          \ Project details and dates above come from TED’s structured record.')\n    lines+=['**Suggested next\
+          \ step**  '+('Check technical requirements, tender language, the submission portal and any amendments\
+          \ before deciding whether to bid.' if deadline and dt>datetime.now(timezone.utc) else 'Check dates in\
+          \ the latest lot documents. Past deadlines can still help you research the buyer and future needs.'),'[Open\
+          \ the original TED notice]('+c['url']+')']\n    return {'card':'\\n\\n'.join(lines)}\n"
+        code_language: python3
+        desc: ''
+        title: Build the buyer brief
+        outputs:
+          card:
+            type: string
+            children: null
+        type: code
+        variables:
+        - variable: meta
+          value_selector:
+          - '1870000000005'
+          - c2
+        - variable: partial
+          value_selector:
+          - '1870000000012'
+          - truncated
+        - variable: body
+          value_selector:
+          - '1870000000012'
+          - text
+        selected: false
+      position:
+        y: 0
+        x: 3432
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: '1870000000014'
+      positionAbsolute:
+        x: 3744
+        y: 0
+      data:
+        answer: '{{#1870000000005.summary#}}
+
+
+          {{#1870000000009.card#}}
+
+
+          {{#1870000000013.card#}}'
+        desc: ''
+        title: Show both buyers
+        type: answer
+        variables: []
+        selected: false
+      position:
+        y: 0
+        x: 3744
+      type: custom
+      height: 140
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchroute
+      positionAbsolute:
+        x: -600
+        y: 0
+      data:
+        type: code
+        title: Read the subscription command
+        desc: ''
+        selected: false
+        code_language: python3
+        code: "import json,re\nfrom datetime import date,datetime,timedelta,timezone\n\ndef main(query,state):\n\
+          \    previous=json.loads(state or '{}')\n    q=query.strip()\n    today=datetime.now(timezone(timedelta(hours=8))).date()\n\
+          \    names={'mri equipment':'33113000','mri':'33113000','fire alarm installation':'45312100'}\n    cmd=q.casefold()\n\
+          \    cpv=previous.get('cpv','')\n    help='Use Follow MRI equipment, Follow fire alarm installation,\
+          \ or Follow CPV followed by an eight-digit code. Use My subscription, Check for updates, or Unfollow\
+          \ in the same chat.'\n    result=dict(action='search',request='',cpv=cpv,day=str(today),mode=previous.get('mode','live'),note=help)\n\
+          \    if cmd=='unfollow':return dict(result,action='stop',note='You have stopped following this category.')\n\
+          \    if cmd=='my subscription':return dict(result,action='note',note=(('Following CPV '+cpv+'. Last\
+          \ successful check: '+previous['day']+'.') if cpv else 'You are not following a category in this chat.')+'\
+          \ '+help)\n    if cmd.startswith('replay '):\n        m=re.fullmatch(r'replay (\\d{4}-\\d{2}-\\d{2})\
+          \ (\\d{8})',cmd)\n        if not m:return dict(result,action='note',note='Example: Replay 2026-12-03\
+          \ 33113000')\n        try:target=date.fromisoformat(m[1])\n        except ValueError:return dict(result,action='note',note='Enter\
+          \ a valid date.')\n        if target>today or (cpv and (previous['mode']!='replay' or m[2]!=cpv or str(target)<previous['day'])):return\
+          \ dict(result,action='note',note='Use a separate chat and replay one category in chronological order.')\n\
+          \        cpv=m[2];mode='replay'\n    elif cmd.startswith('follow ') or cmd in ('check for updates','daily\
+          \ check'):\n        mode='live';target=today\n        if cmd.startswith('follow '):\n            term=cmd[len(\"\
+          follow \"):].strip();m=re.fullmatch(r'(?:cpv\\s*)?(\\d{8})',term)\n            new=names.get(term) or\
+          \ (m[1] if m else '')\n            if not new:return dict(result,action='note')\n            if cpv\
+          \ and new!=cpv:return dict(result,action='note',note='Already following CPV '+cpv+'. Start a separate\
+          \ chat for another category or enter Unfollow.')\n            cpv=new\n        if not cpv or previous.get('mode')=='replay':return\
+          \ dict(result,action='note',note=help)\n    else:return result\n    start=(min(target-timedelta(days=6),date.fromisoformat(previous['day'])-timedelta(days=1))\
+          \ if previous else target-timedelta(days=6))\n    fields='publication-number publication-date notice-identifier\
+          \ notice-version procedure-identifier notice-title buyer-name title-lot description-lot deadline-receipt-tender-date-lot\
+          \ deadline-receipt-tender-time-lot change-description'.split()\n    req={'query':'classification-cpv\
+          \ = '+cpv+' AND form-type = competition AND publication-date >= '+start.strftime('%Y%m%d')+' AND publication-date\
+          \ <= '+target.strftime('%Y%m%d')+' SORT BY publication-date DESC','fields':fields,'page':1,'limit':50}\n\
+          \    return dict(result,action='watch',cpv=cpv,day=str(target),mode=mode,request=json.dumps(req))\n"
+        variables:
+        - variable: query
+          value_selector:
+          - sys
+          - query
+        - variable: state
+          value_selector:
+          - conversation
+          - ted_watch
+        outputs:
+          action:
+            type: string
+            children: null
+          request:
+            type: string
+            children: null
+          cpv:
+            type: string
+            children: null
+          day:
+            type: string
+            children: null
+          mode:
+            type: string
+            children: null
+          note:
+            type: string
+            children: null
+      position:
+        x: -600
+        y: 0
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchgate
+      positionAbsolute:
+        x: -300
+        y: 0
+      data:
+        type: if-else
+        title: Choose an action
+        desc: ''
+        selected: false
+        cases:
+        - case_id: watch
+          id: watch
+          logical_operator: and
+          conditions:
+          - id: watchcond
+            varType: string
+            variable_selector:
+            - watchroute
+            - action
+            comparison_operator: is
+            value: watch
+        - case_id: stop
+          id: stop
+          logical_operator: and
+          conditions:
+          - id: stopcond
+            varType: string
+            variable_selector:
+            - watchroute
+            - action
+            comparison_operator: is
+            value: stop
+        - case_id: note
+          id: note
+          logical_operator: and
+          conditions:
+          - id: notecond
+            varType: string
+            variable_selector:
+            - watchroute
+            - action
+            comparison_operator: is
+            value: note
+      position:
+        x: -300
+        y: 0
+      type: custom
+      height: 124
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchhelp
+      positionAbsolute:
+        x: 300
+        y: -260
+      data:
+        type: answer
+        title: Show subscription details
+        desc: ''
+        selected: false
+        answer: '{{#watchroute.note#}}'
+        variables: []
+      position:
+        x: 300
+        y: -260
+      type: custom
+      height: 140
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchstop
+      positionAbsolute:
+        x: 0
+        y: -500
+      data:
+        type: assigner
+        title: Clear the subscription
+        desc: ''
+        selected: false
+        version: '2'
+        items:
+        - variable_selector:
+          - conversation
+          - ted_watch
+          input_type: variable
+          operation: over-write
+          value:
+          - watchroute
+          - request
+      position:
+        x: 0
+        y: -500
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchstopped
+      positionAbsolute:
+        x: 300
+        y: -500
+      data:
+        type: answer
+        title: Confirm cancellation
+        desc: ''
+        selected: false
+        answer: '{{#watchroute.note#}}'
+        variables: []
+      position:
+        x: 300
+        y: -500
+      type: custom
+      height: 140
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchhttp
+      positionAbsolute:
+        x: 0
+        y: -900
+      data:
+        type: http-request
+        title: Search TED by category
+        desc: ''
+        selected: false
+        retry_config:
+          max_retries: 3
+          retry_interval: 100
+          retry_enabled: true
+        timeout:
+          connect: 15
+          read: 35
+          write: 15
+        params: ''
+        authorization:
+          type: no-auth
+        default_value:
+        - value: ''
+          type: string
+          key: body
+        - value: 0
+          type: number
+          key: status_code
+        headers: 'Content-Type: application/json'
+        method: post
+        error_strategy: default-value
+        ssl_verify: true
+        body:
+          type: raw-text
+          data:
+          - value: '{{#watchroute.request#}}'
+            type: text
+        url: https://api.ted.europa.eu/v3/notices/search
+      position:
+        x: 0
+        y: -900
+      type: custom
+      height: 173
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchdelta
+      positionAbsolute:
+        x: 300
+        y: -900
+      data:
+        type: code
+        title: Compare notices with the baseline
+        desc: ''
+        selected: false
+        code_language: python3
+        code: "import base64,difflib,hashlib,json,re,zlib\nfrom datetime import date,timedelta\n\ndef main(body,status,prior,cpv,day,mode):\n\
+          \    def failed(msg):\n        return dict(state=prior or '',report='Check incomplete: '+msg+'. Your\
+          \ last successful baseline was retained.',url='',notice='')\n    if status!=200:return failed('TED returned\
+          \ HTTP '+str(status))\n    try:\n        payload=json.loads(body);rows=payload['notices'];total=int(payload['totalNoticeCount'])\n\
+          \    except (KeyError,ValueError,TypeError):return failed('TED returned an unreadable result')\n   \
+          \ if not isinstance(rows,list) or len(rows)!=total or payload.get('timedOut'):return failed('TED timed\
+          \ out or the search exceeded 50 records; use a narrower category')\n    old=json.loads(prior or '{}')\n\
+          \    if old.get('packed'):\n        records=json.loads(zlib.decompress(base64.b64decode(old['packed'])))\n\
+          \    else:records=old.get('records',{})\n    events=[]\n    def scope_change(a,b):\n        aa=a.split();bb=b.split()\n\
+          \        edit=next((e for e in difflib.SequenceMatcher(None,aa,bb).get_opcodes() if e[0]!='equal'),None)\n\
+          \        if not edit:return ''\n        _,i,j,k,l=edit\n        def excerpt(tokens,start,end):\n   \
+          \         sample=tokens[max(0,start-4):min(len(tokens),min(end,start+22)+5)]\n            return ('…'\
+          \ if start>4 else '')+' '.join(sample)[:320]+('…' if end+5<len(tokens) else '')\n        return 'Scope\
+          \ excerpt: '+(excerpt(aa,i,j) or 'Not specified')+' → '+(excerpt(bb,k,l) or 'Not specified')\n    def\
+          \ words(v):\n        if isinstance(v,dict):v=v.get('eng') or next(iter(v.values()),[])\n        return\
+          \ [' '.join(str(x).split()) for x in (v if isinstance(v,list) else [v]) if x]\n    def link(r):return\
+          \ 'https://ted.europa.eu/en/notice/-/detail/'+r['id']\n    def digest(s):return hashlib.sha256(s.encode()).hexdigest()[:24]\n\
+          \    for n in sorted(rows,key=lambda x:(x.get('publication-date','')[:10],int(x['publication-number'].split('-')[0]))):\n\
+          \        pub=n['publication-number']\n        if not re.fullmatch(r'\\d+-\\d{4}',pub):return failed('Invalid\
+          \ notice number')\n        buyer=' / '.join(words(n.get('buyer-name')))\n        title=' / '.join(words(n.get('notice-title')))\n\
+          \        lots=words(n.get('title-lot'))\n        proc=n.get('procedure-identifier')\n        # Only\
+          \ combine different notice IDs if the official procedure, buyer and one exact lot title agree.\n   \
+          \     key=digest(json.dumps([proc,buyer,lots],ensure_ascii=False)) if proc and buyer and len(lots)==1\
+          \ else str(n.get('notice-identifier') or pub)\n        dates=words(n.get('deadline-receipt-tender-date-lot'));times=words(n.get('deadline-receipt-tender-time-lot'))\n\
+          \        deadline=(dates[0][:10]+(' '+times[0] if len(times)==1 else '') if len(dates)==len(lots)==1\
+          \ else '')\n        change=' / '.join(words(n.get('change-description')))[:600]\n        r=dict(id=pub,day=n['publication-date'][:10],buyer=buyer[:160],title=title[:260],deadline=deadline,change=change)\n\
+          \        r['scope']=' / '.join(words(n.get('description-lot')))\n        english_title=(n.get('notice-title')\
+          \ or {}).get('eng') or []\n        if isinstance(english_title,str):english_title=[english_title]\n\
+          \        heading=' – '.join(english_title[0].split(' – ')[:2]) if english_title and ' – ' in english_title[0]\
+          \ else 'Public procurement notice'\n        r['english_scope']=bool((n.get('description-lot') or {}).get('eng'))\n\
+          \        r['heading']=heading\n        prev=records.get(key)\n        if prev and (r['day'],int(pub.split('-')[0]))<(prev['day'],int(prev['id'].split('-')[0])):continue\n\
+          \        details=[]\n        if prev:\n            for k,label in [('deadline','Submission deadline'),('title','Notice\
+          \ title'),('buyer','Buyer'),('change','Official correction')]:\n                if r[k]!=prev.get(k,''):details.append(label+':\
+          \ '+(prev.get(k) or 'Not specified')+' → '+(r[k] or 'Not specified') if k in ('deadline','buyer') else\
+          \ label+' revised. Compare the linked notices for the exact wording.')\n            if 'scope' in prev\
+          \ and prev['scope']!=r['scope']:\n                details.append(scope_change(prev['scope'],r['scope'])\
+          \ if prev.get('english_scope') and r['english_scope'] else 'Procurement scope revised. Compare the original-language\
+          \ specifications in the linked notices.')\n        if old and (details or not prev):\n            kind='Changed'\
+          \ if prev else 'New'\n            message='**'+kind+' | '+(buyer or 'BuyerNot specified')+'**\\n'+heading\n\
+          \            if details:message+='\\n'+'\\n'.join('- '+x for x in details)\n            elif deadline:message+='\\\
+          n- Submission deadline: '+deadline\n            message+='\\n[Current notice '+pub+']('+link(r)+')'\n\
+          \            if prev:message+=' · [Previous notice '+prev['id']+']('+link(prev)+')'\n            events.append((kind,pub,message))\n\
+          \        records[key]=r\n    cut=str(date.fromisoformat(day)-timedelta(days=90))\n    retained={k:v\
+          \ for k,v in records.items() if v['day']>=cut}\n    packed=base64.b64encode(zlib.compress(json.dumps(retained,ensure_ascii=False,separators=(',',':')).encode())).decode()\n\
+          \    state=json.dumps(dict(cpv=cpv,day=day,mode=mode,packed=packed),separators=(',',':'))\n    if len(state)>78000:return\
+          \ failed('The subscription exceeds the snapshot size limit')\n    tag='Historical replay | ' if mode=='replay'\
+          \ else ''\n    head=tag+'CPV '+cpv+' · '+day\n    if not old:report=head+'\\n\\nBaseline saved from\
+          \ '+str(len(rows))+' TED notices. Existing notices were recorded without sending an alert.'\n    elif\
+          \ not events:report=head+'\\n\\nNo new notices or changes to tracked fields. No alert.'\n    else:\n\
+          \        events.sort(key=lambda e:e[0]!='Changed')\n        report=head+'\\n\\n'+str(sum(v[0]=='New'\
+          \ for v in events))+' new; '+str(sum(v[0]=='Changed' for v in events))+' changed\\n\\n'+'\\n\\n'.join(v[2]\
+          \ for v in events)\n    first=events[0][1] if events else ''\n    return dict(state=state,report=report,url='https://ted.europa.eu/en/notice/'+first+'/html'\
+          \ if first else '',notice=first)\n"
+        variables:
+        - variable: body
+          value_selector:
+          - watchhttp
+          - body
+        - variable: status
+          value_selector:
+          - watchhttp
+          - status_code
+        - variable: prior
+          value_selector:
+          - conversation
+          - ted_watch
+        - variable: cpv
+          value_selector:
+          - watchroute
+          - cpv
+        - variable: day
+          value_selector:
+          - watchroute
+          - day
+        - variable: mode
+          value_selector:
+          - watchroute
+          - mode
+        outputs:
+          state:
+            type: string
+            children: null
+          report:
+            type: string
+            children: null
+          url:
+            type: string
+            children: null
+          notice:
+            type: string
+            children: null
+      position:
+        x: 300
+        y: -900
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchsave
+      positionAbsolute:
+        x: 1200
+        y: -650
+      data:
+        type: assigner
+        title: Save the checked baseline
+        desc: ''
+        selected: false
+        version: '2'
+        items:
+        - variable_selector:
+          - conversation
+          - ted_watch
+          input_type: variable
+          operation: over-write
+          value:
+          - watchdelta
+          - state
+      position:
+        x: 1200
+        y: -650
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchchanged
+      positionAbsolute:
+        x: 900
+        y: -900
+      data:
+        type: if-else
+        title: Any new or changed notices?
+        desc: ''
+        selected: false
+        cases:
+        - case_id: 'yes'
+          id: 'yes'
+          logical_operator: and
+          conditions:
+          - id: yescond
+            varType: string
+            variable_selector:
+            - watchdelta
+            - url
+            comparison_operator: not empty
+            value: ''
+      position:
+        x: 900
+        y: -900
+      type: custom
+      height: 124
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchquiet
+      positionAbsolute:
+        x: 1500
+        y: -650
+      data:
+        type: answer
+        title: Report the check result
+        desc: ''
+        selected: false
+        answer: '{{#watchdelta.report#}}'
+        variables: []
+      position:
+        x: 1500
+        y: -650
+      type: custom
+      height: 140
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchcrawl
+      positionAbsolute:
+        x: 1200
+        y: -1140
+      data:
+        type: tool
+        title: Verify the first notice with Crawl
+        desc: ''
+        selected: false
+        tool_node_version: '2'
+        retry_config:
+          max_retries: 0
+          retry_interval: 0
+          retry_enabled: false
+        tool_configurations: {}
+        provider_show_name: nstdata-crawl
+        params:
+          url: ''
+        tool_description: Read the main text of a public webpage as Markdown.
+        default_value:
+        - value: ''
+          type: string
+          key: text
+        - value: 0
+          type: number
+          key: truncated
+        provider_name: nstdata-dev/nstdata-crawl/nstdata-crawl
+        tool_name: scrape
+        tool_parameters:
+          url:
+            value: '{{#watchdelta.url#}}'
+            type: mixed
+        is_team_authorization: true
+        meta: null
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+        provider_type: builtin
+        error_strategy: default-value
+        provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
+        paramSchemas:
+        - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+          human_description:
+            en_US: A public webpage, such as https://example.com/.
+          form: llm
+          multiple: false
+          template: null
+          scope: null
+          name: url
+          label:
+            en_US: Webpage URL
+          placeholder: null
+          options: []
+          min: null
+          default: null
+          auto_generate: null
+          required: true
+          input_schema: null
+          type: string
+          max: null
+          precision: null
+        plugin_id: nstdata-dev/nstdata-crawl
+        tool_label: Scrape webpage
+      position:
+        x: 1200
+        y: -1140
+      type: custom
+      height: 88
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchevidence
+      positionAbsolute:
+        x: 1500
+        y: -1140
+      data:
+        type: code
+        title: Check the source text
+        desc: ''
+        selected: false
+        code_language: python3
+        code: "def main(body,partial,notice):\n    if str(partial).lower() in ('1','true') or notice not in (body\
+          \ or ''):\n        return {'text':'Comparison source: TED structured records. Crawl could not verify\
+          \ the complete first notice. Check the original notice.'}\n    return {'text':'Nstdata Crawl verified\
+          \ the body of TED notice '+notice+'. Open the source link above to read the original wording.'}\n"
+        variables:
+        - variable: body
+          value_selector:
+          - watchcrawl
+          - text
+        - variable: partial
+          value_selector:
+          - watchcrawl
+          - truncated
+        - variable: notice
+          value_selector:
+          - watchdelta
+          - notice
+        outputs:
+          text:
+            type: string
+            children: null
+      position:
+        x: 1500
+        y: -1140
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchsentstate
+      positionAbsolute:
+        x: 1800
+        y: -1140
+      data:
+        type: assigner
+        title: Save the new baseline
+        desc: ''
+        selected: false
+        version: '2'
+        items:
+        - variable_selector:
+          - conversation
+          - ted_watch
+          input_type: variable
+          operation: over-write
+          value:
+          - watchdelta
+          - state
+      position:
+        x: 1800
+        y: -1140
+      type: custom
+      height: 52
+      selected: false
+      width: 242
+    - sourcePosition: right
+      targetPosition: left
+      zIndex: 0
+      id: watchdigest
+      positionAbsolute:
+        x: 2100
+        y: -1140
+      data:
+        type: answer
+        title: Show the changes
+        desc: ''
+        selected: false
+        answer: '{{#watchdelta.report#}}
+
+
+          {{#watchevidence.text#}}'
+        variables: []
+      position:
+        x: 2100
+        y: -1140
+      type: custom
+      height: 140
+      selected: false
+      width: 242
+    edges:
+    - zIndex: 0
+      sourceHandle: source
+      id: 1870000000001source1870000000002
+      target: '1870000000002'
+      targetHandle: target
+      type: custom
+      source: '1870000000001'
+      data:
+        sourceType: code
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: 'false'
+      id: 1870000000002false1870000000003
+      target: '1870000000003'
+      targetHandle: target
+      type: custom
+      source: '1870000000002'
+      data:
+        sourceType: if-else
+        targetType: answer
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: 'true'
+      id: 1870000000002true1870000000004
+      target: '1870000000004'
+      targetHandle: target
+      type: custom
+      source: '1870000000002'
+      data:
+        sourceType: if-else
+        targetType: http-request
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: source
+      id: 1870000000004source1870000000005
+      target: '1870000000005'
+      targetHandle: target
+      type: custom
+      source: '1870000000004'
+      data:
+        sourceType: http-request
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: source
+      id: 1870000000005source1870000000006
+      target: '1870000000006'
+      targetHandle: target
+      type: custom
+      source: '1870000000005'
+      data:
+        sourceType: code
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: 'false'
+      id: 1870000000006false1870000000008
+      target: '1870000000008'
+      targetHandle: target
+      type: custom
+      source: '1870000000006'
+      data:
+        sourceType: if-else
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: 'true'
+      id: 1870000000006true1870000000007
+      target: '1870000000007'
+      targetHandle: target
+      type: custom
+      source: '1870000000006'
+      data:
+        sourceType: if-else
+        targetType: answer
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: source
+      id: 1870000000008source1870000000009
+      target: '1870000000009'
+      targetHandle: target
+      type: custom
+      source: '1870000000008'
+      data:
+        sourceType: tool
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: source
+      id: 1870000000009source1870000000010
+      target: '1870000000010'
+      targetHandle: target
+      type: custom
+      source: '1870000000009'
+      data:
+        sourceType: code
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: 'false'
+      id: 1870000000010false1870000000011
+      target: '1870000000011'
+      targetHandle: target
+      type: custom
+      source: '1870000000010'
+      data:
+        sourceType: if-else
+        targetType: answer
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: 'true'
+      id: 1870000000010true1870000000012
+      target: '1870000000012'
+      targetHandle: target
+      type: custom
+      source: '1870000000010'
+      data:
+        sourceType: if-else
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: source
+      id: 1870000000012source1870000000013
+      target: '1870000000013'
+      targetHandle: target
+      type: custom
+      source: '1870000000012'
+      data:
+        sourceType: tool
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - zIndex: 0
+      sourceHandle: source
+      id: 1870000000013source1870000000014
+      target: '1870000000014'
+      targetHandle: target
+      type: custom
+      source: '1870000000013'
+      data:
+        sourceType: code
+        targetType: answer
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: 1870000000000sourcewatchroute
+      source: '1870000000000'
+      target: watchroute
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: start
+        targetType: code
+        isInLoop: false
+        isInIteration: false
+    - id: watchroutesourcewatchgate
+      source: watchroute
+      target: watchgate
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: code
+        targetType: if-else
+        isInLoop: false
+        isInIteration: false
+    - id: watchgatefalse1870000000001
+      source: watchgate
+      target: '1870000000001'
+      sourceHandle: 'false'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: code
+        isInLoop: false
+        isInIteration: false
+    - id: watchgatenotewatchhelp
+      source: watchgate
+      target: watchhelp
+      sourceHandle: note
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: answer
+        isInLoop: false
+        isInIteration: false
+    - id: watchgatestopwatchstop
+      source: watchgate
+      target: watchstop
+      sourceHandle: stop
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: assigner
+        isInLoop: false
+        isInIteration: false
+    - id: watchstopsourcewatchstopped
+      source: watchstop
+      target: watchstopped
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: assigner
+        targetType: answer
+        isInLoop: false
+        isInIteration: false
+    - id: watchgatewatchwatchhttp
+      source: watchgate
+      target: watchhttp
+      sourceHandle: watch
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: http-request
+        isInLoop: false
+        isInIteration: false
+    - id: watchhttpsourcewatchdelta
+      source: watchhttp
+      target: watchdelta
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: http-request
+        targetType: code
+        isInLoop: false
+        isInIteration: false
+    - id: watchdeltasourcewatchchanged
+      source: watchdelta
+      target: watchchanged
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: code
+        targetType: if-else
+        isInLoop: false
+        isInIteration: false
+    - id: watchchangedfalsewatchsave
+      source: watchchanged
+      target: watchsave
+      sourceHandle: 'false'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: assigner
+        isInLoop: false
+        isInIteration: false
+    - id: watchsavesourcewatchquiet
+      source: watchsave
+      target: watchquiet
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: assigner
+        targetType: answer
+        isInLoop: false
+        isInIteration: false
+    - id: watchchangedyeswatchcrawl
+      source: watchchanged
+      target: watchcrawl
+      sourceHandle: 'yes'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: tool
+        isInLoop: false
+        isInIteration: false
+    - id: watchcrawlsourcewatchevidence
+      source: watchcrawl
+      target: watchevidence
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: tool
+        targetType: code
+        isInLoop: false
+        isInIteration: false
+    - id: watchevidencesourcewatchsentstate
+      source: watchevidence
+      target: watchsentstate
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: code
+        targetType: assigner
+        isInLoop: false
+        isInIteration: false
+    - id: watchsentstatesourcewatchdigest
+      source: watchsentstate
+      target: watchdigest
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: assigner
+        targetType: answer
+        isInLoop: false
+        isInIteration: false
+    viewport:
+      x: 505.0610094929475
+      y: 579.944234851795
+      zoom: 0.3044804252399449
+  environment_variables: []
+  conversation_variables:
+  - id: 3672540c-a0be-4c3b-90db-77922182a7dd
+    name: ted_watch
+    description: The category, last successful check and notice baseline for this conversation.
+    value: ''
+    value_type: string
+    selector:
+    - conversation
+    - ted_watch

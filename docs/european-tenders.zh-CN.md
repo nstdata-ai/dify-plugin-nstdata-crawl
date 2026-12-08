@@ -1,41 +1,48 @@
-# 欧洲招标工作流图解：从一个销售品目找到两家采购单位
+# 在 Dify 导入欧洲招采工作流
 
 简体中文 · [English](european-tenders.en.md)
 
-如果你销售核磁共振设备，一份公告里的“采购一台设备”和“设备加八年维保”意味着两种不同的报价准备。这个 Dify 对话工作流先帮你找买家，再把足以改变跟进决策的采购原文和链接放在买家旁边。
+先安装 **Nstdata Crawl** 并完成一次测试抓取。插件提供工具，下面两个示例各自是一份可导入 Dify 的 **Chatflow（对话流）**。按用途任选一个即可。两个模板的画布、提示词和报告说明均为英文。[插件安装教程](install.zh-CN.md)
 
-![欧洲招采助手的数据来源、处理步骤和两个历史买家](images/05-europe-flow.png)
+| 想做什么 | 英文工作流文件 | 第一句输入 |
+| --- | --- | --- |
+| 按产品找买方，读取最多两份采购公告 | [European Tender Scout](../examples/workflows/european-tender-scout.en.yml) | `MRI equipment` |
+| 关注一个采购品类，对比历次检查中的新增和变更 | [European Tender Watch](../examples/workflows/european-tender-watch.en.yml) | `Follow MRI equipment` |
 
-## 从哪一步开始
+## 第一步　导入一个模板
 
-1. 在 Dify「工作室」导入 [欧洲 TED 招采商机模板](../examples/workflows/european-tender-scout.zh-CN.yml)。先装好同目录提供的插件，在工作区配置自己的 Nstdata Crawl 凭据。[安装图文](install.zh-CN.md)
-2. 打开画布，点击 **预览**，发送 `医疗 核磁共振`。换行业可以发送 `建筑 消防报警安装`，或者输入 `CPV 33113000`，将数字换成你要查的八位欧洲采购品目。
-3. 先读买家、采购范围和截止时区，再打开卡片里的 **查看 TED 原公告**，核对具体标段、最新更正和招标文件。每次对话按需查询。TED 搜索无需单独的 Key，每条选中的公告最多触发一次 Nstdata 抓取，每次查询最多两条。
+把选中的 `.yml` 保存到电脑。如果是在 GitHub 查看文件，点 **Download raw file**。在 Dify **Studio（工作室）→ Create（创建）→ Import App（导入应用）→ From file（从文件）** 选择该文件，点击 **Create**。空工作区可能会直接显示 **Import App**。下图选中的是 Scout，导入 Watch 用同一个入口。
 
-![从本交付包导入后打开的真实 Dify 画布](images/zh-CN/06-canvas.png)
+![英文导入窗口中选中的 Scout 模板](images/quickstart/import-app.png)
 
-## 怎样读这张画布
+## 第二步　确认模板使用本工作区的凭据
 
-| 在画布上看到的节点 | 输入和输出 |
-| --- | --- |
-| 确定行业、产品和搜索范围 | 将受支持的行业词或显式八位 CPV 转成查询。遇到未知输入会给出使用方式。 |
-| TED · 搜索官方公开采购数据 | 向 TED Search API 发起请求，筛最近 90 天发布的竞争类公告，取最新一页的最多 20 条。发布日期和递交截止分开处理。 |
-| 按采购单位去重并选择待核公告 | 先按采购程序去重，再选择不同买家，最多两家。无结果和检索错误各有说明。 |
-| Crawl · 读取采购单位公告 | 用 Nstdata 的「抓取网页」取英文版详情页的 Markdown。正文里的需求可保留买家原语种。第二条只在有第二个买家时执行。 |
-| 核对采购范围与跟进动作 → 交付报告 | 合并结构化字段和正文章节，标注买家、递交时点、评标依据及出处。若详情读取失败或被截短，报告会说明证据限制。 |
+打开导入后的画布，点一个 **Crawl** 工具节点，核对工具为 **nstdata-dev/nstdata-crawl → Scrape webpage**。如果提示选择凭据，选择安装时已经测试过的那一项。模板中没有 API Key。TED 公共检索提供公告记录，Nstdata Crawl 读取选中的公告正文。如果检索失败，先看 TED 搜索节点返回的 HTTP 状态，再判断是否真的没有公告。
 
-![在真实 Dify 画布选中负责读取公告正文的 Crawl 节点](images/zh-CN/09-crawl-node.png)
+模板里的画布标签、指令和报告说明均为英文。如果发布后对话页的按钮仍显示中文，把该 Web 应用的**界面语言**也设为 **English**。采购单位使用官方名称，原公告链接保留原文。
 
-## 两种真实结果怎么用
+## 第三步　在预览对话里试用
 
-**销售医疗设备。** 2026 年 12 月 4 日的实测中，捷克 Teplice 医院项目要求 3T 设备及 96 个月保外全服务，波兰 Kościerzyna 专科医院要求供货、安装和调试。前者值得先核对当地维保能力，后者可以先核算交付和保修评分。两条建议均是从公告派生的跟进判断。[医疗案例全文](../examples/results/mri-equipment.zh-CN.md) · [捷克公告](https://ted.europa.eu/en/notice/-/detail/846742-2026) · [波兰公告](https://ted.europa.eu/en/notice/-/detail/840278-2026)
+**Scout 即时查询** — 在 **Preview（预览）** 输入 `MRI equipment`、`Fire alarm installation` 或 `CPV 33113000`。它会从最近 90 天内最新的最多 20 条竞争类公告中选择最多两家不同买方。点击结果中的 TED 链接核对截止时间及条款。正文读取失败时，卡片会注明哪些信息来自 TED 结构化记录。
 
-**销售消防设备。** 同日建筑实测找到捷克停车楼总包和挪威建筑电气框架协议。品目命中后，先核对消防分项及分包条件，才知道应直接投标还是寻找总包合作。[建筑案例全文](../examples/results/fire-alarm-installation.zh-CN.md)
+![Scout 英文工作流图解，从选择产品到核验公告](images/en/05-europe-flow.png)
 
-若 TED 返回服务错误，稍后重试。若只有一条买家卡片，先跟进这一条。结果随 TED 发布、公告更正和抓取时间变化，日期均按卡片标注的原公告时区解释。
+**Watch 品类订阅** — 新开对话输入 `Follow MRI equipment` 或 `Follow CPV 33113000`，首次建立基线。之后在**同一对话**输入 `Check for updates`，即可查看新增及已监测字段的变更和原文链接。用 `My subscription` 查看当前品类，用 `Unfollow` 取消关注。关注第二个品类时另开对话。
 
-## 如果正文没有取到
+### 亲自复现一次真实延期
 
-本次录制期间，TED 一度返回 503。随后索引查询恢复，两条详情没有可读 Markdown，助手在卡片中明确标注证据来自 TED 字段。下图是这次复跑中的一张卡片，上面的医疗和建筑原文则来自上午的成功运行。
+在 Watch 里另开一个对话，按顺序逐条输入：
 
-![网页正文未完整核实时，结果卡片标出 TED 字段并给出原文链接](images/07-ted-result.png)
+1. `Replay 2026-12-03 33113000`，建立历史基线。
+2. `Replay 2026-12-04 33113000`。实测返回一条新增、一条变更。捷克医院的投标截止从 **2026 年 12 月 31 日** 延至 **2027 年 1 月 6 日**，均为当地时间 10:00。结果附有前后两份公告链接，Nstdata Crawl 也核验了新版正文。
+3. 再输入一次第二条。在源记录相同的情况下，预期返回 **No new notices or changes to tracked fields**，表示没有新的变更。
+
+![英文工作流的实测日报，显示延期前后时间和两份原文链接](images/quickstart/watch-result.png)
+
+这是一次历史回放，实时查询结果取决于当天可查的公告。[上次公告](https://ted.europa.eu/en/notice/-/detail/830516-2026) · [本次公告](https://ted.europa.eu/en/notice/-/detail/846742-2026)
+
+## 如果需要每天检查并投递
+
+导入 Watch 后即可在对话中手动检查。在其他环境部署每日推送时，先发布 Chatflow，再用自己的定时任务调用其对话 API。通过 API 发起第一次关注，保存返回的 `conversation_id`。以后使用相同的 `user` 和 `conversation_id` 发送 `Check for updates`，只在报告有新增或变更时投递。Dify 应用 API Key 放在定时任务的凭据中，Nstdata Key 保存在插件连接里。定时器和收件地址需要在部署环境单独配置。
+
+如果品类太宽，单次检索超过 50 条，助手会提示本次检查未完成并保留原基线，避免把超量或失败误报为“没有变化”。

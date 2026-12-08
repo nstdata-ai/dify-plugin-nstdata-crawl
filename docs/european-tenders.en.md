@@ -1,35 +1,48 @@
-# Find European public buyers for your product with Dify and Nstdata Crawl
+# Import the European tender workflows into Dify
 
-[简体中文](european-tenders.zh-CN.md) · English
+English · [Chinese](european-tenders.zh-CN.md)
 
-Two hospitals can buy the same type of MRI scanner and need very different bids. A Czech notice included eight years of post-warranty service. A Polish hospital asked for delivery, installation and commissioning. This workflow starts with the product you sell and brings the buyer’s words, deadline and notice link into one conversation.
+Install **Nstdata Crawl** and test a scrape first. The plugin supplies the tools. Each workflow below is a separate Dify **Chatflow** you create by importing its YAML file. You can import either one independently. [Plugin installation guide](install.en.md)
 
-![From a product query to a sourced buyer brief](images/en/05-europe-flow.png)
+| What would you like to do? | English workflow file | First message |
+| --- | --- | --- |
+| Find buyers for a product and read up to two notices | [European Tender Scout](../examples/workflows/european-tender-scout.en.yml) | `MRI equipment` |
+| Compare notices for one category across successive checks | [European Tender Watch](../examples/workflows/european-tender-watch.en.yml) | `Follow MRI equipment` |
 
-## Try it in Dify
+## 1. Import one file
 
-1. Follow the [installation guide](install.en.md) and import the [English TED workflow](../examples/workflows/european-tender-scout.en.yml) into Studio.
-2. Open **Preview** and send **MRI equipment** or **Fire alarm installation**. For another procurement category, enter `CPV` followed by its eight-digit code, such as `CPV 33113000`. CPV is the Common Procurement Vocabulary used to classify public purchases.
-3. Read the buyer, scope and local deadline. Follow **Open the original TED notice** to check lot documents and amendments before acting. TED search requires no separate key. Up to two selected notices are sent to Nstdata Crawl per query.
+Save the chosen `.yml` file to your computer. On GitHub, open the file and use **Download raw file**. In Dify **Studio**, open **Create → Import App → From file**. Choose the file and click **Create**. A workspace with an empty Studio may show **Import App** directly. The screenshot shows the Scout file. Use the same dialog for Watch.
 
-![English template imported into the Dify canvas](images/en/06-canvas.png)
+![Import App dialog with the English Scout file selected](images/quickstart/import-app.png)
 
-| Step on the canvas | What happens |
-| --- | --- |
-| Map the product to a CPV code | The supported product phrases and explicit CPV codes become search criteria. Other input returns examples you can try. |
-| Search TED notices | The HTTP node requests competition notices published in the past 90 days and reads up to 20 entries from the newest page. Publication date and submission deadline are separate fields. |
-| Select notices from distinct buyers | The code node removes duplicate procedures and selects up to two buyers, prioritizing verifiable upcoming single-lot deadlines. The answer distinguishes zero matches from a failed search. |
-| Crawl the first or second notice | The Nstdata **Scrape webpage** tool retrieves the selected notice as Markdown. The second call runs only when a second buyer is available. Quotations may be in the buyer’s language. |
-| Build the buyer brief | The workflow combines the index fields with verified page text and links to the source. If the full text cannot be verified, the card identifies which details came from TED’s structured record. |
+## 2. Verify the tool connection
 
-![The first Crawl node selected in the English canvas](images/en/09-crawl-node.png)
+Open the imported canvas. Select a **Crawl** tool node and check that it uses **nstdata-dev/nstdata-crawl → Scrape webpage**. Select the workspace credential you tested if prompted. The YAML contains no API key. TED’s public search supplies notice metadata, and Nstdata Crawl reads selected notice pages. If TED search fails, check the HTTP status in the run log before treating the result as an empty search.
 
-## What the saved examples show
+The canvas labels, commands and report text are in English. For an English end-user interface, also set the published web app’s **display language** to **English**. Official buyer names and linked source notices retain their original spelling.
 
-**MRI equipment.** The Czech project sought one 3T scanner with accessories and 96 months of post-warranty service. The Polish hospital’s evaluation gave 60 points to price, 20 to the warranty period and 20 to quality. A sales team could check its local service partner for the first bid and model warranty options for the second. [Read the English case record](../examples/results/mri-equipment.en.md).
+## 3. Run the example you chose
 
-![English rendering of the saved MRI buyer briefs, with original notice excerpts](images/en/07-archived-result.png)
+**Scout** — In **Preview**, send `MRI equipment`, `Fire alarm installation`, or an eight-digit category such as `CPV 33113000`. The workflow checks up to 20 recent competition notices from the last 90 days and selects up to two different buyers. Open the linked TED notice to verify the deadline and original wording. If a page cannot be read, the card identifies the structured TED record as its source.
 
-**Fire alarm installation.** The search surfaced a Czech design-and-build parking structure and a Norwegian framework for electrical works. Both are relevant leads for a supplier, but a category match alone does not tell you whether to bid directly or approach a contractor. [Read the English case record](../examples/results/fire-alarm-installation.en.md).
+![How the Scout workflow selects buyers and reads TED notices](images/en/05-europe-flow.png)
 
-The illustrated cases come from the December 4, 2026 self-hosted runs. In a later replay, TED initially returned HTTP 503. On retry the index responded, but neither notice yielded readable Markdown. The workflow still returned the index fields and original links, marking the scope as unverified. Historical excerpts and deadlines should be checked against the latest notice.
+**Watch** — In a fresh chat, send `Follow MRI equipment` or `Follow CPV 33113000`. The first check creates a baseline. Later, send `Check for updates` in the **same conversation**. The report lists new notices and changes to tracked fields with source links. Use `My subscription` to check the category, `Unfollow` to stop following it, or a separate conversation for another category.
+
+### Reproduce a real deadline change
+
+In a **separate chat** with Watch, run the following messages one at a time.
+
+1. `Replay 2026-12-03 33113000` — establishes the historical baseline.
+2. `Replay 2026-12-04 33113000` — in the recorded run, one notice was new and one changed. The Czech hospital’s submission deadline moved from **December 31, 2026** to **January 6, 2027**, both at 10:00 local time. The report links both versions, and Nstdata Crawl verified the revised notice.
+3. Repeat the second message. With the same source records, the expected result is **No new notices or changes to tracked fields**.
+
+![English Watch report with the old and new deadlines and both TED source links](images/quickstart/watch-result.png)
+
+The sample is a historical comparison. Live searches depend on the notices available on the day of the run. [Earlier notice](https://ted.europa.eu/en/notice/-/detail/830516-2026) · [Revised notice](https://ted.europa.eu/en/notice/-/detail/846742-2026)
+
+## Daily checks and delivery
+
+Importing Watch enables interactive checks. To run it daily in another deployment, publish the Chatflow, then configure a scheduler to call its chat API. Start the subscription through that API and save the returned `conversation_id`. For subsequent calls, send `Check for updates` with the same `user` and `conversation_id`. Deliver a digest only when it reports new or changed notices. Keep the Dify app API key in the scheduler’s credentials. The Nstdata key stays in the plugin connection. The YAML carries workflow logic only. The scheduler and email destination belong to the deployment.
+
+For a broad CPV category, a check may exceed the 50-notice limit. Watch reports that the check was incomplete and keeps the previous baseline, so a failed or oversized search never becomes a “no changes” report.

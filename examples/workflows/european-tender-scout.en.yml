@@ -9,12 +9,9 @@ app:
   icon_background: '#E0F2F1'
   use_icon_as_answer_icon: true
 dependencies:
-- type: github
+- type: marketplace
   value:
-    repo: nstdata-ai/dify-plugin-nstdata-crawl
-    version: v0.2.2
-    package: nstdata-crawl-0.2.2.difypkg
-    github_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@9fd568f201b274527961bd663db2677b5f7fafbeed5719f99b59a94c67179925
+    marketplace_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
 workflow:
   features:
     opening_statement: What do you sell? Choose a product below or enter an eight-digit CPV code to find public
@@ -70,9 +67,9 @@ workflow:
           \ cpv={'mri equipment':'33113000','mri':'33113000','magnetic resonance imaging equipment':'33113000','fire\
           \ alarm installation':'45312100'}.get(q.casefold())\n    if not cpv:\n        m=re.fullmatch(r'(?i:CPV)\\\
           s+(\\d{8})',q);cpv=m[1] if m else None\n    if not cpv:return {'ok':'no','request':'','term':'','help':help}\n\
-          \    today=datetime.now(timezone(timedelta(hours=1))).date()\n    qry='classification-cpv = '+cpv+' AND\
-          \ form-type = competition AND publication-date >= '+(today-timedelta(days=89)).strftime('%Y%m%d')+' AND\
-          \ publication-date <= '+today.strftime('%Y%m%d')+' SORT BY publication-date DESC'\n    fields='publication-number\
+          \    today=datetime.now(timezone(timedelta(hours=1))).date()\n    qry='classification-cpv = '+cpv+'\
+          \ AND form-type = competition AND publication-date >= '+(today-timedelta(days=89)).strftime('%Y%m%d')+'\
+          \ AND publication-date <= '+today.strftime('%Y%m%d')+' SORT BY publication-date DESC'\n    fields='publication-number\
           \ publication-date notice-title buyer-name buyer-country notice-type deadline-receipt-tender-date-lot\
           \ deadline-receipt-tender-time-lot title-lot procedure-identifier'.split()\n    return {'ok':'yes','request':json.dumps({'query':qry,'fields':fields,'page':1,'limit':20}),'term':cpv,'help':help}\n"
         code_language: python3
@@ -219,20 +216,22 @@ workflow:
           \ or ident\n        if proc in procedures:continue\n        procedures.add(proc)\n        lots=labels(n.get('title-lot'));\
           \ day=single(n.get('deadline-receipt-tender-date-lot'));hour=single(n.get('deadline-receipt-tender-time-lot'));\
           \ deadline=''\n        # TED search flattens lot fields. Only join the date and time for a single titled\
-          \ lot.\n        if len(lots)==1 and day and hour and re.fullmatch(r'\\d\\d:\\d\\d:\\d\\d(?:Z|[+-]\\d\\\
-          d:\\d\\d)',hour):\n            try:deadline=datetime.fromisoformat(day[:10]+'T'+hour.replace('Z','+00:00')).isoformat()\n\
-          \            except ValueError:pass\n        org=' / '.join(labels(n.get('buyer-name')))\n        if not\
-          \ org:continue\n        date=n.get('publication-date','')[:10]\n        rows.append(dict(id=ident,buyer=org,location=',\
-          \ '.join(n.get('buyer-country') or []),title=next(iter(labels(n.get('notice-title'))),ident),date=date,deadline=deadline,lot=lots[0]\
+          \ lot.\n        if len(lots)==1 and day and hour and re.fullmatch(r'\\d\\d:\\d\\d:\\d\\d(?:Z|[+-]\\\
+          d\\d:\\d\\d)',hour):\n            try:deadline=datetime.fromisoformat(day[:10]+'T'+hour.replace('Z','+00:00')).isoformat()\n\
+          \            except ValueError:pass\n        org=' / '.join(labels(n.get('buyer-name')))\n        if\
+          \ not org:continue\n        date=n.get('publication-date','')[:10]\n        rows.append(dict(id=ident,buyer=org,location=',\
+          \ '.join(n.get('buyer-country') or []),title=' – '.join(str(next(iter(labels({'eng':(n.get('notice-title')\
+          \ or {}).get('eng') or []})), '')).split(' – ')[:2]) or 'Public procurement notice',date=date,deadline=deadline,lot=lots[0]\
           \ if len(lots)==1 else '',url='https://ted.europa.eu/en/notice/-/detail/'+ident,direct='https://ted.europa.eu/en/notice/'+ident+'/html'))\n\
           \    now=datetime.now(timezone.utc)\n    rows.sort(key=lambda r:(bool(r['deadline'] and datetime.fromisoformat(r['deadline'])>now),r['date']),reverse=True)\n\
           \    picked=[];organizations=set()\n    for r in rows:\n        if r['buyer'] in organizations:continue\n\
           \        picked.append(r);organizations.add(r['buyer'])\n        if len(picked)==2:break\n    summary='##\
-          \ European public procurement · CPV '+term+'\\n\\nCompetition notices published in the last 90 days: '+str(d.get('totalNoticeCount','unknown'))+'.\
-          \ Latest notices checked: '+str(len(d['notices']))+'. Duplicate procedures were removed. Distinct buyers\
-          \ with a verifiable upcoming single-lot deadline are prioritized.'\n    if d.get('timedOut'):summary+='\
-          \ TED reported a timeout. The result set may be incomplete.'\n    if not picked:summary+='\\n\\nNo qualifying\
-          \ buyers were found in the notices checked.'\n    return out(summary,picked)\n"
+          \ European public procurement · CPV '+term+'\\n\\nCompetition notices published in the last 90 days:\
+          \ '+str(d.get('totalNoticeCount','unknown'))+'. Latest notices checked: '+str(len(d['notices']))+'.\
+          \ Duplicate procedures were removed. Distinct buyers with a verifiable upcoming single-lot deadline\
+          \ are prioritized.'\n    if d.get('timedOut'):summary+=' TED reported a timeout. The result set may\
+          \ be incomplete.'\n    if not picked:summary+='\\n\\nNo qualifying buyers were found in the notices\
+          \ checked.'\n    return out(summary,picked)\n"
         code_language: python3
         desc: ''
         title: Select notices from distinct buyers
@@ -347,7 +346,7 @@ workflow:
         provider_show_name: nstdata-crawl
         params:
           url: ''
-        tool_description: Read the main content of a public webpage as Markdown.
+        tool_description: Read the main text of a public webpage as Markdown.
         default_value:
         - value: ''
           type: string
@@ -363,27 +362,21 @@ workflow:
             value: '{{#1870000000005.one#}}'
         is_team_authorization: true
         meta: null
-        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@9fd568f201b274527961bd663db2677b5f7fafbeed5719f99b59a94c67179925
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
         provider_type: builtin
         error_strategy: default-value
         provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
         paramSchemas:
         - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
           human_description:
-            ja_JP: A public webpage, such as https://example.com/.
             en_US: A public webpage, such as https://example.com/.
-            pt_BR: A public webpage, such as https://example.com/.
-            zh_Hans: 输入公开网页的网址，例如 https://example.com/。
           form: llm
           multiple: false
           template: null
           scope: null
           name: url
           label:
-            ja_JP: Webpage URL
             en_US: Webpage URL
-            pt_BR: Webpage URL
-            zh_Hans: 网页网址
           placeholder: null
           options: []
           min: null
@@ -418,26 +411,27 @@ workflow:
           \ deadline=c['deadline']; date='A single-lot submission deadline could not be verified. Check the relevant\
           \ lot in the original notice.'\n    if deadline:\n        dt=datetime.fromisoformat(deadline); date=dt.strftime('%Y-%m-%d\
           \ %H:%M')+' UTC'+deadline[-6:]+' (time zone as published)'\n    lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED\
-          \ notice: '+c['id']+' · Published: '+c['date'],'**Submission deadline**  '+date]\n    if c['lot']:lines.append('Lot\
-          \ title as published: '+c['lot'])\n    clean=' '.join((body or '').split())\n    if clean and str(partial).lower()\
-          \ not in ('true','1') and c['id'] in clean and not re.search(r'verify that you are not a robot|JavaScript\
-          \ is disabled',clean,re.I):\n        raw=body.replace('\\xa0',' ')\n        def field(text,key):\n   \
-          \         m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\n]+)',text)\n            return m[1].strip()\
-          \ if m else ''\n        detail=field(raw,'Description')\n        lines.append('Scope excerpt from the\
-          \ notice: '+detail[:320]+('…' if len(detail)>320 else '') if detail else 'Crawl retrieved the notice.')\n\
-          \        if c['lot']:\n            lang=field(raw,'Languages in which tenders or requests to participate\
-          \ may be submitted')\n            if lang:lines.append('Tender language: '+lang)\n            section=raw.partition('\\\
-          nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n            fields=[]\n            for part in (re.split(r'(?im)^Criterion:',section)[1:]\
-          \ if section else []):\n                name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category\
-          \ of award weight criterion')\n                if name and number and mode in ('Weight (percentage, exact)','Weight\
-          \ (points, exact)'):\n                    fields.append(name+': '+number+('%' if 'percentage' in mode\
-          \ else ' points'))\n            if fields:lines.append('Award criteria: '+' / '.join(fields[:8]))\n  \
-          \  else:lines.append('The full notice text could not be verified. Project details and dates above come\
-          \ from TED’s structured record.')\n    lines+=['**Suggested next step**  '+('Check technical requirements,\
-          \ tender language, the submission portal and any amendments before deciding whether to bid.' if deadline\
-          \ and dt>datetime.now(timezone.utc) else 'Check dates in the latest lot documents. Past deadlines can\
-          \ still help you research the buyer and future needs.'),'[Open the original TED notice]('+c['url']+')']\n\
-          \    return {'card':'\\n\\n'.join(lines)}\n"
+          \ notice: '+c['id']+' · Published: '+c['date'],'**Submission deadline**  '+date]\n    if c['lot']:lines.append('Single\
+          \ lot. See the original notice for its full specification.')\n    clean=' '.join((body or '').split())\n\
+          \    if clean and str(partial).lower() not in ('true','1') and c['id'] in clean and not re.search(r'verify\
+          \ that you are not a robot|JavaScript is disabled',clean,re.I):\n        raw=body.replace('\\xa0','\
+          \ ')\n        def field(text,key):\n            m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\\
+          n]+)',text)\n            return m[1].strip() if m else ''\n        detail=field(raw,'Description')\n\
+          \        lines.append('Crawl verified the notice body. The original notice links to the procurement\
+          \ terms.')\n        if c['lot']:\n            lang=field(raw,'Languages in which tenders or requests\
+          \ to participate may be submitted')\n            if lang:lines.append('Tender language: '+lang)\n  \
+          \          section=raw.partition('\\nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n           \
+          \ fields=[]\n            for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):\n\
+          \                name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category\
+          \ of award weight criterion')\n                if name and number and mode in ('Weight (percentage,\
+          \ exact)','Weight (points, exact)'):\n                    fields.append('Criterion '+str(len(fields)+1)+':\
+          \ '+number+('%' if 'percentage' in mode else ' points'))\n            if fields:lines.append('Award\
+          \ criteria: '+' / '.join(fields[:8]))\n    else:lines.append('The full notice text could not be verified.\
+          \ Project details and dates above come from TED’s structured record.')\n    lines+=['**Suggested next\
+          \ step**  '+('Check technical requirements, tender language, the submission portal and any amendments\
+          \ before deciding whether to bid.' if deadline and dt>datetime.now(timezone.utc) else 'Check dates in\
+          \ the latest lot documents. Past deadlines can still help you research the buyer and future needs.'),'[Open\
+          \ the original TED notice]('+c['url']+')']\n    return {'card':'\\n\\n'.join(lines)}\n"
         code_language: python3
         desc: ''
         title: Build the buyer brief
@@ -540,7 +534,7 @@ workflow:
         provider_show_name: nstdata-crawl
         params:
           url: ''
-        tool_description: Read the main content of a public webpage as Markdown.
+        tool_description: Read the main text of a public webpage as Markdown.
         default_value:
         - value: ''
           type: string
@@ -556,27 +550,21 @@ workflow:
             value: '{{#1870000000005.two#}}'
         is_team_authorization: true
         meta: null
-        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@9fd568f201b274527961bd663db2677b5f7fafbeed5719f99b59a94c67179925
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
         provider_type: builtin
         error_strategy: default-value
         provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
         paramSchemas:
         - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
           human_description:
-            ja_JP: A public webpage, such as https://example.com/.
             en_US: A public webpage, such as https://example.com/.
-            pt_BR: A public webpage, such as https://example.com/.
-            zh_Hans: 输入公开网页的网址，例如 https://example.com/。
           form: llm
           multiple: false
           template: null
           scope: null
           name: url
           label:
-            ja_JP: Webpage URL
             en_US: Webpage URL
-            pt_BR: Webpage URL
-            zh_Hans: 网页网址
           placeholder: null
           options: []
           min: null
@@ -611,26 +599,27 @@ workflow:
           \ deadline=c['deadline']; date='A single-lot submission deadline could not be verified. Check the relevant\
           \ lot in the original notice.'\n    if deadline:\n        dt=datetime.fromisoformat(deadline); date=dt.strftime('%Y-%m-%d\
           \ %H:%M')+' UTC'+deadline[-6:]+' (time zone as published)'\n    lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED\
-          \ notice: '+c['id']+' · Published: '+c['date'],'**Submission deadline**  '+date]\n    if c['lot']:lines.append('Lot\
-          \ title as published: '+c['lot'])\n    clean=' '.join((body or '').split())\n    if clean and str(partial).lower()\
-          \ not in ('true','1') and c['id'] in clean and not re.search(r'verify that you are not a robot|JavaScript\
-          \ is disabled',clean,re.I):\n        raw=body.replace('\\xa0',' ')\n        def field(text,key):\n   \
-          \         m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\n]+)',text)\n            return m[1].strip()\
-          \ if m else ''\n        detail=field(raw,'Description')\n        lines.append('Scope excerpt from the\
-          \ notice: '+detail[:320]+('…' if len(detail)>320 else '') if detail else 'Crawl retrieved the notice.')\n\
-          \        if c['lot']:\n            lang=field(raw,'Languages in which tenders or requests to participate\
-          \ may be submitted')\n            if lang:lines.append('Tender language: '+lang)\n            section=raw.partition('\\\
-          nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n            fields=[]\n            for part in (re.split(r'(?im)^Criterion:',section)[1:]\
-          \ if section else []):\n                name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category\
-          \ of award weight criterion')\n                if name and number and mode in ('Weight (percentage, exact)','Weight\
-          \ (points, exact)'):\n                    fields.append(name+': '+number+('%' if 'percentage' in mode\
-          \ else ' points'))\n            if fields:lines.append('Award criteria: '+' / '.join(fields[:8]))\n  \
-          \  else:lines.append('The full notice text could not be verified. Project details and dates above come\
-          \ from TED’s structured record.')\n    lines+=['**Suggested next step**  '+('Check technical requirements,\
-          \ tender language, the submission portal and any amendments before deciding whether to bid.' if deadline\
-          \ and dt>datetime.now(timezone.utc) else 'Check dates in the latest lot documents. Past deadlines can\
-          \ still help you research the buyer and future needs.'),'[Open the original TED notice]('+c['url']+')']\n\
-          \    return {'card':'\\n\\n'.join(lines)}\n"
+          \ notice: '+c['id']+' · Published: '+c['date'],'**Submission deadline**  '+date]\n    if c['lot']:lines.append('Single\
+          \ lot. See the original notice for its full specification.')\n    clean=' '.join((body or '').split())\n\
+          \    if clean and str(partial).lower() not in ('true','1') and c['id'] in clean and not re.search(r'verify\
+          \ that you are not a robot|JavaScript is disabled',clean,re.I):\n        raw=body.replace('\\xa0','\
+          \ ')\n        def field(text,key):\n            m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\\
+          n]+)',text)\n            return m[1].strip() if m else ''\n        detail=field(raw,'Description')\n\
+          \        lines.append('Crawl verified the notice body. The original notice links to the procurement\
+          \ terms.')\n        if c['lot']:\n            lang=field(raw,'Languages in which tenders or requests\
+          \ to participate may be submitted')\n            if lang:lines.append('Tender language: '+lang)\n  \
+          \          section=raw.partition('\\nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n           \
+          \ fields=[]\n            for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):\n\
+          \                name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category\
+          \ of award weight criterion')\n                if name and number and mode in ('Weight (percentage,\
+          \ exact)','Weight (points, exact)'):\n                    fields.append('Criterion '+str(len(fields)+1)+':\
+          \ '+number+('%' if 'percentage' in mode else ' points'))\n            if fields:lines.append('Award\
+          \ criteria: '+' / '.join(fields[:8]))\n    else:lines.append('The full notice text could not be verified.\
+          \ Project details and dates above come from TED’s structured record.')\n    lines+=['**Suggested next\
+          \ step**  '+('Check technical requirements, tender language, the submission portal and any amendments\
+          \ before deciding whether to bid.' if deadline and dt>datetime.now(timezone.utc) else 'Check dates in\
+          \ the latest lot documents. Past deadlines can still help you research the buyer and future needs.'),'[Open\
+          \ the original TED notice]('+c['url']+')']\n    return {'card':'\\n\\n'.join(lines)}\n"
         code_language: python3
         desc: ''
         title: Build the buyer brief

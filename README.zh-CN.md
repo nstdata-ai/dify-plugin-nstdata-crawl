@@ -4,14 +4,11 @@
 
 把公开网页接进 Dify 工作流。给插件一个网址，就能获得 Markdown 正文、带原文出处的知识库文档，或某个商品规格的报价。三个工具共用工作区凭据，通过 Nstdata 云托管 Crawl MCP 抓取网页。
 
-在 Dify 市场中搜索 **Nstdata Crawl** 即可安装当前获批版本。[打开官方市场](https://marketplace.dify.ai/plugin/nstdata-dev/nstdata-crawl)
+## 从 Dify 官方市场安装
 
-## 从 GitHub 安装 v0.2.2
-
-1. 在 Dify 打开 **集成 → 工具 → 工具插件 → 安装 → GitHub**，粘贴仓库地址 `https://github.com/nstdata-ai/dify-plugin-nstdata-crawl`。
-2. 选择 **v0.2.2**，再选择 **nstdata-crawl-0.2.2.difypkg**，确认安装。也可以下载同一文件，在 Dify 选择「本地集成包」。这个发行包未签名，请使用允许安装它的自托管工作区。[下载插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/download/v0.2.2/nstdata-crawl-0.2.2.difypkg)。
-3. 打开 **nstdata-crawl → API Key 授权配置**，填入有 Crawl 权限的 Key 并保存。插件运行环境需要能通过 HTTPS 访问 `mcp.nstdata.io`。[获取 Key](https://app.nstdata.io/)。
-4. 在工作室新建 **用户输入 → 抓取网页 → 输出**，将网址设为 `https://example.com/`，把工具的 `text` 连到输出。运行后，Markdown 中应能看到 **Example Domain**。[图文安装教程](docs/install.zh-CN.md)。
+1. 搜索 **Nstdata Crawl**，选择发布者 **nstdata-dev** 的 **nstdata-crawl**，点击安装。[官方市场](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl)
+2. 打开插件的 **API Key 授权配置**，保存有 Crawl 权限的 Nstdata Key。[获取 Key](https://app.nstdata.io/)
+3. 用 **Scrape webpage** 抓取 `https://example.com/`，在 `text` 里查看返回的 Markdown。[图文安装教程及备用安装方式](docs/install.zh-CN.md)
 
 ## 三个工具怎么选
 
@@ -23,15 +20,13 @@
 
 每次工具调用处理一个网址，提交一次可能计费的抓取。插件会读取正文引用，最多返回 32,000 个 Unicode 字符，并标记截断。提交后超时不会自动再次抓取。[隐私与数据说明](plugin/PRIVACY.md)。[Nstdata 隐私政策](https://www.nstdata.io/privacy) · [插件支持邮箱](mailto:developer@nstdata.io)。
 
-## 用欧洲招采助手找潜在买家
+## 导入欧洲招采工作流
 
-输入「医疗 核磁共振」或「建筑 消防报警安装」，工作流会搜索欧盟 TED 采购索引，选出最多两家不同的采购单位，再调用 Crawl 核实公告。每张买家卡片都有原文链接，列出可查的截止时间和采购条款。正文取不到时，卡片会标明哪些信息来自索引。
+[查一次公告（Scout）](examples/workflows/european-tender-scout.en.yml)，查看当前机会并打开原文。[持续跟踪变化（Watch）](examples/workflows/european-tender-watch.en.yml)，首次建立基线，后续检查只列出所关注品类的新增公告和变更。下载所需的英文 YAML，在工作室导入后选择自己的工作区凭据。[英文模板和导入步骤](docs/european-tenders.zh-CN.md)
 
-![欧洲公开招采示例，从产品词到带原文的买家简报](docs/images/05-europe-flow.png)
+![Scout 工作流英文图解](docs/images/en/05-europe-flow.png)
 
-下载 YAML，在 **工作室 → 导入应用 → 从文件** 选择模板，导入后选择你自己的工作区凭据。模板不含任何 Key。
-
-[下载中文工作流](https://raw.githubusercontent.com/nstdata-ai/dify-plugin-nstdata-crawl/v0.2.2/examples/workflows/european-tender-scout.zh-CN.yml) · [工作流图解](docs/european-tenders.zh-CN.md) · [医疗设备示例](examples/results/mri-equipment.zh-CN.md) · [建筑消防示例](examples/results/fire-alarm-installation.zh-CN.md) · [安装录屏，演示本地文件方式](docs/nstdata-dify-install.mp4)
+[医疗设备示例](examples/results/mri-equipment.zh-CN.md) · [建筑消防示例](examples/results/fire-alarm-installation.zh-CN.md)
 
 ## 开发与打包
 

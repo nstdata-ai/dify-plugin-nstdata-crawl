@@ -8,17 +8,15 @@ Install the plugin from Dify Marketplace, connect your Nstdata Crawl API key, th
 
 Open **Marketplace** in Dify and search for **Nstdata Crawl**. If the search is sensitive to spaces, try `nstdata`. Open **nstdata-crawl** by **nstdata-dev**. [Official listing](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl)
 
-![Marketplace search for nstdata returns the Nstdata Crawl plugin](images/quickstart/search.png)
-
-**Identify the plugin.** The v0.2.2 release icon includes the `nstdata` wordmark. Marketplace search and the listing currently show the blue-and-purple symbol. Check the plugin name **nstdata-crawl** and publisher **nstdata-dev** when installing.
-
-![Icon shown in the GitHub v0.2.2 release](images/quickstart/release-icon.png)
+![Searching for nstdata in Dify Marketplace](images/quickstart/market-search-field.png)
 
 ## 2. Install it in your workspace
 
 Click **Install**, select the intended workspace if prompted, and confirm. Back in Dify, open **Integrations → Tools → Tool Plugin** and select **nstdata-crawl**. The installed tool provider lists **Scrape webpage**, **Webpage to knowledge document**, and **Extract product quote**.
 
-![Official Nstdata Crawl listing with the publisher and Install button](images/quickstart/marketplace.png)
+| Plugin icon in v0.2.2 | Install button in Marketplace |
+| --- | --- |
+| <img src="images/quickstart/release-icon.png" width="100" alt="Nstdata Crawl v0.2.2"> | <img src="images/quickstart/market-install-action.png" width="230" alt="Install"> |
 
 ## 3. Connect your Crawl API key
 

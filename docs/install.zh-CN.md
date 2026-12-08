@@ -8,17 +8,15 @@
 
 打开 Dify 的 **Marketplace（插件市场）**，搜索 **Nstdata Crawl**。如果带空格的名称没有匹配结果，输入 `nstdata` 即可。点开 **nstdata-crawl**，核对发布者是 **nstdata-dev**。[打开官方插件页](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl)
 
-![英文市场搜索结果中显示 nstdata-crawl 和发布者](images/quickstart/search.png)
-
-**如何认准插件**　v0.2.2 的发行图标下方带有 `nstdata` 字标，官方市场搜索结果和详情页目前显示蓝紫色图形。安装时请核对插件名 **nstdata-crawl** 和发布者 **nstdata-dev**。
-
-![GitHub v0.2.2 发行图标截图](images/quickstart/release-icon.png)
+![在 Dify 官方市场输入 nstdata](images/quickstart/market-search-field.png)
 
 ## 第二步　安装到自己的工作区
 
 点击 **Install（安装）**，按提示选择目标工作区并确认。回到 Dify，进入 **Integrations → Tools → Tool Plugin（集成 → 工具 → 工具插件）**，打开 **nstdata-crawl**。详情页会列出 **Scrape webpage**（抓取网页）、**Webpage to knowledge document**（网页转知识库文档）和 **Extract product quote**（提取商品报价）。
 
-![官方插件页的名称、发布者和 Install 按钮](images/quickstart/marketplace.png)
+| v0.2.2 插件包图标 | 官方市场的安装按钮 |
+| --- | --- |
+| <img src="images/quickstart/release-icon.png" width="100" alt="Nstdata Crawl v0.2.2"> | <img src="images/quickstart/market-install-action.png" width="230" alt="Install"> |
 
 ## 第三步　配置 Crawl API Key
 

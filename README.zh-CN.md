@@ -1,10 +1,25 @@
-# Dify 的 Nstdata Crawl 工具插件
+<p align="center">
+  <img src="docs/images/nstdata-banner.png" alt="Nstdata — Power AI Agent with Internet Data" width="960">
+</p>
 
-[English](README.md) · 简体中文
+<h1 align="center">Nstdata Crawl for Dify</h1>
+<p align="center">在 Dify 工作流中抓取网页、生成带出处的知识库文档，或提取商品报价。</p>
 
-把公开网页接进 Dify 工作流。给插件一个网址，就能获得 Markdown 正文、带原文出处的知识库文档，或某个商品规格的报价。单页与多页工具共用工作区凭据，通过 Nstdata 云托管 Crawl MCP 抓取网页。
+<p align="center">
+  <a href="https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl"><img alt="从 Dify 官方市场安装" src="https://img.shields.io/badge/%E4%BB%8E%20Dify%20%E5%AE%98%E6%96%B9%E5%B8%82%E5%9C%BA%E5%AE%89%E8%A3%85-375DFB?style=for-the-badge"></a>
+  <a href="docs/install.zh-CN.md"><img alt="快速开始" src="https://img.shields.io/badge/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B-4F46E5?style=for-the-badge"></a>
+  <a href="docs/european-tenders.zh-CN.md"><img alt="招采工作流" src="https://img.shields.io/badge/%E6%8B%9B%E9%87%87%E5%B7%A5%E4%BD%9C%E6%B5%81-374151?style=for-the-badge"></a>
+</p>
+
+[English](README.md) · **简体中文**
+
+**欧洲招采 Watch · 历史回放。** 捷克一家医院将磁共振设备的投标截止日从 12 月 31 日延至 1 月 6 日。报告同时给出新旧公告链接，方便核对原文。
+
+<a href="docs/european-tenders.zh-CN.md"><img src="docs/images/quickstart/watch-result.png" alt="Dify Watch 运行结果：一条新增公告、一条延期公告及 TED 原文链接" width="700"></a>
 
 ## 从 Dify 官方市场安装
+
+所有工具共用工作区的 Crawl API Key，通过 Nstdata 云托管 Crawl MCP 抓取。
 
 1. 搜索 **Nstdata Crawl**，选择发布者 **nstdata-dev** 的 **nstdata-crawl**，点击安装。[官方市场](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl)
 2. 打开插件的 **API Key 授权配置**，保存有 Crawl 权限的 Nstdata Key。[获取 Key](https://app.nstdata.io/)
@@ -14,7 +29,7 @@
 
 | 工具 | 返回内容 | 怎么接到下一步 |
 | --- | --- | --- |
-| 抓取网页 | Markdown 正文和完整性标记 `truncated` | 把正文交给摘要或原文证据提取节点。 |
+| 抓取网页 | Markdown 正文，以及表示返回文本是否被截断的 `truncated` | 把正文交给摘要或原文证据提取节点。 |
 | 网页转知识库文档 | 可下载的 Markdown，以及带标题、稳定 ID 和来源链接的分块 | 仅将 `status=ready` 的分块入库。网页不完整时分块列表为空。 |
 | 提取商品报价 | 所选规格、页面标价、库存状态和原文证据 | 对齐规格后跨店比价。将 `needs_review` 的结果转人工核对。 |
 | 多页抓取网站 | 站点任务 ID | 从起始网址发现站内链接。最大页数默认 3（含起始页），深度默认 1。 |
@@ -24,7 +39,7 @@
 
 1. 在 Dify Studio 打开工作流，点击需要读取动态内容的工具节点。**抓取网页、网页转知识库文档、提取商品报价、多页抓取网站**都提供此设置。
 2. 在该节点的设置里打开 **JS 渲染**，将 **渲染等待（毫秒）** 设为 `5000`。开关默认关闭，等待可设为 1000～30000 毫秒。每个节点独立设置。
-3. 单页抓取后查看节点的 `text`，核对预期标题、报价或公告编号。遇到验证提示或空正文时，保留原文链接供复核。
+3. 单页抓取后查看节点的 `text`，核对预期标题、报价或公告编号。即使 `truncated=false`，返回的文本也可能只是验证页。遇到验证提示或空正文时，保留原文链接供复核。
 
 如果工作区只列出前三个工具，先核对已安装版本。`0.2.2` 提供原有三个工具，`0.3.0` 增加渲染选项和多页抓取。[获取 0.3.0 插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
 

@@ -1,10 +1,25 @@
-# Nstdata Crawl for Dify
+<p align="center">
+  <img src="docs/images/nstdata-banner.png" alt="Nstdata — Power AI Agent with Internet Data" width="960">
+</p>
 
-English · [简体中文](README.zh-CN.md)
+<h1 align="center">Nstdata Crawl for Dify</h1>
+<p align="center">Turn webpages into Markdown, source-linked knowledge documents, and product quotes in Dify.</p>
 
-Turn a public webpage into Markdown, a source-linked knowledge document, or a product quote in a Dify workflow. Single-page tools and site crawls use the hosted Nstdata Crawl MCP and one workspace API key.
+<p align="center">
+  <a href="https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl"><img alt="Install from Dify Marketplace" src="https://img.shields.io/badge/Install%20from%20Dify%20Marketplace-375DFB?style=for-the-badge"></a>
+  <a href="docs/install.en.md"><img alt="Quick start" src="https://img.shields.io/badge/Quick%20start-4F46E5?style=for-the-badge"></a>
+  <a href="docs/european-tenders.en.md"><img alt="Tender workflows" src="https://img.shields.io/badge/Tender%20workflows-374151?style=for-the-badge"></a>
+</p>
+
+**English** · [简体中文](README.zh-CN.md)
+
+**European Tender Watch · Historical replay.** A Czech hospital moved its MRI tender deadline from December 31 to January 6. The report links both notices so the buyer’s wording can be checked.
+
+<a href="docs/european-tenders.en.md"><img src="docs/images/quickstart/watch-result.png" alt="Dify Watch run showing one new notice and one deadline change, with links to the TED notices" width="700"></a>
 
 ## Install from Dify Marketplace
+
+All tools use the hosted Nstdata Crawl MCP with one Crawl API key per workspace.
 
 1. Search for **Nstdata Crawl**, select **nstdata-crawl** by **nstdata-dev**, and click **Install**. [Marketplace listing](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl)
 2. Open **API Key Authorization Configuration** on the plugin and save a Nstdata key with Crawl access. [Get a key](https://app.nstdata.io/)
@@ -14,7 +29,7 @@ Turn a public webpage into Markdown, a source-linked knowledge document, or a pr
 
 | Tool | What it returns | Example next step |
 | --- | --- | --- |
-| Scrape webpage | Main-content Markdown and a `truncated` flag | Send the text to a summary or evidence-extraction step. |
+| Scrape webpage | Main-content Markdown and `truncated`, which indicates whether the returned text was cut short | Send the text to a summary or evidence-extraction step. |
 | Webpage to knowledge document | A Markdown file and source-linked chunks with headings and stable IDs | Index the chunks when `status=ready`. Partial pages return no chunks. |
 | Extract product quote | A quote with the selected option, displayed price, availability and supporting text | Compare the same variant across stores. Route `needs_review` to a person. |
 | Crawl website | A crawl ID | Start at a public URL and follow internal links. Set maximum pages (default 3, including the seed) and depth (default 1). |
@@ -24,7 +39,7 @@ Turn a public webpage into Markdown, a source-linked knowledge document, or a pr
 
 1. In Dify Studio, open your workflow and select the node that reads the dynamic page. **Scrape webpage**, **Webpage to knowledge document**, **Extract product quote**, and **Crawl website** each have their own setting.
 2. In the node settings, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. Rendering defaults to off. The wait accepts 1,000–30,000 milliseconds.
-3. For a single-page scrape, open the node’s `text` output and look for the expected title, price, or notice number. If you find a verification prompt or empty text, keep the source link for review.
+3. For a single-page scrape, open the node’s `text` output and look for the expected title, price, or notice number. A verification prompt can also have `truncated=false`. If the text is empty or contains a challenge, keep the source link for review.
 
 If the provider lists only the first three tools, check the installed version. Version `0.2.2` includes those three tools. Version `0.3.0` adds rendering controls and the two site-crawl tools. [Get the 0.3.0 package](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
 

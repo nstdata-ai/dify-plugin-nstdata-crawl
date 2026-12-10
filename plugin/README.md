@@ -9,8 +9,10 @@ Give **Scrape webpage** a public URL to get its main text as Markdown. It uses t
 | Scrape webpage | Main-content Markdown in `text`, plus `truncated`. |
 | Webpage to knowledge document | A downloadable Markdown file in `files`, Markdown in `text`, and `chunks` with section headings, stable IDs and source links. Route pages with `status=ready` to your ingestion step. A partial page returns an empty chunk list. |
 | Extract product quote | A `quote` object with the selected option, original price, currency when identifiable, availability and source evidence. Route `status=needs_review` separately when the page omits the offer or its meaning is ambiguous. |
+| Crawl website | One crawl ID for the seed and discovered internal pages. Set the maximum pages and depth. |
+| Get website crawl results | Poll the same ID. Once complete, read Markdown in batches of two pages. Pass the returned cursor for the next batch. |
 
-All three tools share the same workspace credential. Each takes one URL and makes one scrape submission. Knowledge indexing and comparing multiple offers can be added downstream.
+All tools share one workspace credential. For dynamic pages, enable **Render JavaScript** on submission and choose a wait of 1,000–30,000 ms (default 5,000). Rendering is off by default. A site crawl defaults to three pages at depth one. Knowledge indexing and comparing multiple offers can be added downstream.
 
 ## Setup
 

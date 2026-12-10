@@ -111,45 +111,65 @@ def call_tool(client, name, args, deadline):
     return payload
 
 
-def scrape(key: str, url: str) -> tuple[str, bool]:
+def integer_option(value, label, minimum, maximum):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not minimum <= value <= maximum or int(value) != value:
+        raise CrawlError(f"{label} must be a whole number between {minimum} and {maximum}.")
+    return int(value)
+
+
+def render_options(parameters):
+    enabled = parameters.get("js_render", False)
+    if enabled in (False, None, "false", ""):
+        return {}
+    if enabled not in (True, "true"):
+        raise CrawlError("Invalid JS rendering setting.")
+    wait = integer_option(parameters.get("wait_ms", 5000), "JS wait (ms)", 1000, 30000)
+    return {"jsRender": {"waitFor": wait}, **({"timeout": wait + 10000} if wait > 20000 else {})}
+
+
+def scrape(key: str, url: str, parameters=None) -> tuple[str, bool]:
     target = public_url(url)
+    options = {"onlyMainContent": True, "timeout": 30000, **render_options(parameters or {})}
     deadline = monotonic() + 60
     with connection(key) as client:
         page = call_tool(client, SCRAPE, {
-            "url": target, "mode": "sync", "formats": ["markdown"],
-            "options": {"onlyMainContent": True, "timeout": 30000},
+            "url": target, "mode": "sync", "formats": ["markdown"], "options": options,
         }, deadline)
         if page.get("success") is False or page.get("status") not in (None, "completed"):
             raise CrawlError("The scrape did not finish successfully. No new task was submitted.")
-        data = page.get("data")
-        if not isinstance(data, dict):
-            raise CrawlError("The page returned no readable Markdown.")
-        text = data.get("markdown")
-        partial = data.get("truncated") is True
-        if isinstance(text, str) and text.strip():
-            return text[:MAX_CHARS], partial or len(text) > MAX_CHARS
-        ref = data.get("markdownRef")
-        if not isinstance(ref, str) or not ref:
-            raise CrawlError("The page returned no readable Markdown.")
-        chunks = []
-        offset = 0
-        while offset < MAX_CHARS:
-            length = min(4000, MAX_CHARS - offset)
-            chunk = call_tool(client, READ, {
-                "ref": ref, "format": "markdown", "offset": offset, "length": length,
-            }, deadline)
-            part = chunk.get("text")
-            if not isinstance(part, str) or len(part) > length or chunk.get("offset") != offset:
-                raise CrawlError("Nstdata returned an invalid Markdown chunk.")
-            chunks.append(part)
-            offset += len(part)
-            if chunk.get("nextOffset") is None:
-                break
-            if not part or chunk["nextOffset"] != offset:
-                raise CrawlError("Nstdata returned an invalid continuation offset.")
-        else:
-            partial = True
-        text = "".join(chunks)
-        if not text.strip():
-            raise CrawlError("The page returned no readable Markdown.")
-        return text, partial
+        return read_markdown(client, page, deadline)
+
+
+def read_markdown(client, page, deadline):
+    data = page.get("data")
+    if not isinstance(data, dict):
+        raise CrawlError("The page returned no readable Markdown.")
+    text = data.get("markdown")
+    partial = data.get("truncated") is True
+    if isinstance(text, str) and text.strip():
+        return text[:MAX_CHARS], partial or len(text) > MAX_CHARS
+    ref = data.get("markdownRef")
+    if not isinstance(ref, str) or not ref:
+        raise CrawlError("The page returned no readable Markdown.")
+    chunks = []
+    offset = 0
+    while offset < MAX_CHARS:
+        length = min(4000, MAX_CHARS - offset)
+        chunk = call_tool(client, READ, {
+            "ref": ref, "format": "markdown", "offset": offset, "length": length,
+        }, deadline)
+        part = chunk.get("text")
+        if not isinstance(part, str) or len(part) > length or chunk.get("offset") != offset:
+            raise CrawlError("Nstdata returned an invalid Markdown chunk.")
+        chunks.append(part)
+        offset += len(part)
+        if chunk.get("nextOffset") is None:
+            break
+        if not part or chunk["nextOffset"] != offset:
+            raise CrawlError("Nstdata returned an invalid continuation offset.")
+    else:
+        partial = True
+    text = "".join(chunks)
+    if not text.strip():
+        raise CrawlError("The page returned no readable Markdown.")
+    return text, partial

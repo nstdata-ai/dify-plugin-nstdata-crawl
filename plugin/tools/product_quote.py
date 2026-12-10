@@ -11,7 +11,7 @@ from product_quote import extract_quote
 class ExtractProductQuote(Tool):
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage, None, None]:
         url = public_url(tool_parameters.get("url"))
-        text, partial = scrape(self.runtime.credentials.get("api_key", ""), url)
+        text, partial = scrape(self.runtime.credentials.get("api_key", ""), url, tool_parameters)
         quote = extract_quote(url, text, partial)
         yield self.create_variable_message("quote", quote)
         yield self.create_variable_message("status", quote["status"])

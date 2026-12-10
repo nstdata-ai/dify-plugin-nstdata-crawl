@@ -24,6 +24,8 @@ tools:
   - tools/scrape.yaml
   - tools/knowledge_document.yaml
   - tools/product_quote.yaml
+  - tools/site_crawl.yaml
+  - tools/site_results.yaml
 extra:
   python:
     source: provider/nstdata.py

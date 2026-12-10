@@ -38,6 +38,19 @@ class CrawlTests(unittest.TestCase):
         self.assertEqual(calls[0]["params"]["arguments"]["formats"], ["markdown"])
         self.assertEqual(len(calls), 1)
 
+    def test_js_options_in_transmitted_mcp_request(self):
+        for setting, expected in (({}, None), ({"js_render": False, "wait_ms": 2}, None),
+                                  ({"js_render": True, "wait_ms": 2200}, {"waitFor": 2200}),
+                                  ({"js_render": True}, {"waitFor": 5000})):
+            calls = self.serve({"structuredContent": {"data": {"markdown": "# Page"}}})
+            crawl.scrape("fixture", "https://example.com", setting)
+            self.assertEqual(calls[0]["params"]["arguments"]["options"].get("jsRender"), expected)
+            patch.stopall()
+        for wait in (999, 30001, 1200.5, True):
+            with self.assertRaises(crawl.CrawlError):
+                crawl.render_options({"js_render": True, "wait_ms": wait})
+        self.assertGreater(crawl.render_options({"js_render": True, "wait_ms": 30000})["timeout"], 30000)
+
     def test_reference_with_unicode_offsets(self):
         calls = self.serve({"structuredContent": {"data": {"markdownRef": "fixture-ref"}}},
                            {"structuredContent": {"text": "你好", "offset": 0, "nextOffset": 2}},

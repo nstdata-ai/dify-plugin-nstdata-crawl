@@ -2,7 +2,7 @@
 
 [English](README.md) · 简体中文
 
-把公开网页接进 Dify 工作流。给插件一个网址，就能获得 Markdown 正文、带原文出处的知识库文档，或某个商品规格的报价。三个工具共用工作区凭据，通过 Nstdata 云托管 Crawl MCP 抓取网页。
+把公开网页接进 Dify 工作流。给插件一个网址，就能获得 Markdown 正文、带原文出处的知识库文档，或某个商品规格的报价。单页与多页工具共用工作区凭据，通过 Nstdata 云托管 Crawl MCP 抓取网页。
 
 ## 从 Dify 官方市场安装
 
@@ -10,15 +10,19 @@
 2. 打开插件的 **API Key 授权配置**，保存有 Crawl 权限的 Nstdata Key。[获取 Key](https://app.nstdata.io/)
 3. 用 **Scrape webpage** 抓取 `https://example.com/`，在 `text` 里查看返回的 Markdown。[图文安装教程及备用安装方式](docs/install.zh-CN.md)
 
-## 三个工具怎么选
+## 工具怎么选
 
 | 工具 | 返回内容 | 怎么接到下一步 |
 | --- | --- | --- |
 | 抓取网页 | Markdown 正文和完整性标记 `truncated` | 把正文交给摘要或原文证据提取节点。 |
 | 网页转知识库文档 | 可下载的 Markdown，以及带标题、稳定 ID 和来源链接的分块 | 仅将 `status=ready` 的分块入库。网页不完整时分块列表为空。 |
 | 提取商品报价 | 所选规格、页面标价、库存状态和原文证据 | 对齐规格后跨店比价。将 `needs_review` 的结果转人工核对。 |
+| 多页抓取网站 | 站点任务 ID | 从起始网址发现站内链接。最大页数默认 3（含起始页），深度默认 1。 |
+| 读取多页抓取结果 | 状态、每页 Markdown 和游标 | 轮询同一任务 ID。完成后每批读取两页，使用返回的 `next_cursor` 作为 `after_cursor` 继续。 |
 
-每次工具调用处理一个网址，提交一次可能计费的抓取。插件会读取正文引用，最多返回 32,000 个 Unicode 字符，并标记截断。提交后超时不会自动再次抓取。[隐私与数据说明](plugin/PRIVACY.md)。[Nstdata 隐私政策](https://www.nstdata.io/privacy) · [插件支持邮箱](mailto:developer@nstdata.io)。
+**动态网页（v0.3.0）**：如果所需内容在网页加载后才出现，在提交任务的工具中打开「JS 渲染」。等待时间可设为 1000–30000 毫秒，默认 5000 毫秒。渲染默认关闭。将正文交给下游前，请核对是否包含所需内容。
+
+单页工具每次提交一次可能计费的抓取。多页任务可能按多页计费。插件会读取正文引用，最多返回 32,000 个 Unicode 字符，并标记截断。提交后超时不会自动再次抓取。[隐私与数据说明](plugin/PRIVACY.md)。[Nstdata 隐私政策](https://www.nstdata.io/privacy) · [插件支持邮箱](mailto:developer@nstdata.io)。
 
 ## 导入欧洲招采工作流
 

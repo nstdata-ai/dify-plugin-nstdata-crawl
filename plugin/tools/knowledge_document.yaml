@@ -21,6 +21,34 @@ parameters:
       en_US: A public webpage, such as https://example.com/.
       zh_Hans: 输入公开网页的网址，例如 https://example.com/。
     llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+  - name: js_render
+    type: boolean
+    form: form
+    label:
+      en_US: Render JavaScript
+      zh_Hans: JS 渲染
+    human_description:
+      en_US: Wait for JavaScript before extracting content.
+      zh_Hans: 提取前等待动态内容加载。
+    llm_description: Wait for JavaScript before extracting content.
+    default: false
+  - name: wait_ms
+    type: number
+    form: form
+    label:
+      en_US: JS wait (ms)
+      zh_Hans: 渲染等待（毫秒）
+    human_description:
+      en_US: Used only when JS rendering is enabled.
+      zh_Hans: 仅在启用 JS 渲染时生效。
+    llm_description: Used only when JS rendering is enabled.
+    default: 5000
+    min: 1000
+    max: 30000
+    precision: 0
+    show_on:
+      - variable: js_render
+        value: "true"
 extra:
   python:
     source: tools/knowledge_document.py

@@ -1,0 +1,47 @@
+identity:
+  author: nstdata-dev
+  name: site_results
+  label:
+    en_US: Get website crawl results
+    zh_Hans: 读取多页抓取结果
+description:
+  human:
+    en_US: Check the same crawl ID until completed. Read two pages per batch and pass next_cursor as after_cursor to continue.
+    zh_Hans: 查询已有任务，完成后每批读取两页。用下一游标读取后续结果。
+  llm: Check the same crawl ID until completed. Read two pages per batch and pass next_cursor as after_cursor to continue.
+parameters:
+  - name: crawl_id
+    type: string
+    form: llm
+    label:
+      en_US: Crawl ID
+      zh_Hans: 站点任务 ID
+    human_description:
+      en_US: ID from Crawl website.
+      zh_Hans: 使用多页抓取网站返回的 ID。
+    llm_description: ID from Crawl website.
+    required: true
+  - name: after_cursor
+    type: string
+    form: llm
+    label:
+      en_US: After cursor
+      zh_Hans: 下一批游标
+    human_description:
+      en_US: Use next_cursor from the preceding batch.
+      zh_Hans: 首次留空，之后传入上一批的下一游标。
+    llm_description: Use next_cursor from the preceding batch.
+extra:
+  python:
+    source: tools/site_results.py
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    pages:
+      type: array
+      items:
+        type: object
+    next_cursor:
+      type: string

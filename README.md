@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-Turn a public webpage into Markdown, a source-linked knowledge document, or a product quote in a Dify workflow. All three tools use the hosted Nstdata Crawl MCP and one workspace API key.
+Turn a public webpage into Markdown, a source-linked knowledge document, or a product quote in a Dify workflow. Single-page tools and site crawls use the hosted Nstdata Crawl MCP and one workspace API key.
 
 ## Install from Dify Marketplace
 
@@ -17,8 +17,12 @@ Turn a public webpage into Markdown, a source-linked knowledge document, or a pr
 | Scrape webpage | Main-content Markdown and a `truncated` flag | Send the text to a summary or evidence-extraction step. |
 | Webpage to knowledge document | A Markdown file and source-linked chunks with headings and stable IDs | Index the chunks when `status=ready`. Partial pages return no chunks. |
 | Extract product quote | A quote with the selected option, displayed price, availability and supporting text | Compare the same variant across stores. Route `needs_review` to a person. |
+| Crawl website | A crawl ID | Start at a public URL and follow internal links. Set maximum pages (default 3, including the seed) and depth (default 1). |
+| Get website crawl results | Status, pages with Markdown and a cursor | Poll using the same crawl ID. When completed, pass `next_cursor` as `after_cursor` to read the next batch of two pages. |
 
-Each call takes one URL and submits one potentially billable scrape. The plugin follows content references and returns up to 32,000 Unicode characters. It reports truncation and does not automatically resubmit a timed-out scrape. [Privacy and data handling](plugin/PRIVACY.md). [Nstdata Privacy Policy](https://www.nstdata.io/privacy) · [Plugin support](mailto:developer@nstdata.io).
+**Dynamic pages (v0.3.0).** Enable **Render JavaScript** on the submitting tool when the content loads after the initial HTML. Set the wait to 1,000–30,000 ms (default 5,000). Rendering is off by default. Check the Markdown for the content you need before sending it downstream.
+
+Each single-page operation submits one potentially billable scrape. A site crawl may use credits for multiple pages. The plugin follows content references and returns up to 32,000 Unicode characters. It reports truncation and does not automatically resubmit a timed-out scrape. [Privacy and data handling](plugin/PRIVACY.md). [Nstdata Privacy Policy](https://www.nstdata.io/privacy) · [Plugin support](mailto:developer@nstdata.io).
 
 ## Try the European tender workflows
 

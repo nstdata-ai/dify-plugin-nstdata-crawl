@@ -1,0 +1,87 @@
+identity:
+  author: nstdata-dev
+  name: site_crawl
+  label:
+    en_US: Crawl website
+    zh_Hans: 多页抓取网站
+description:
+  human:
+    en_US: Start one bounded site crawl and return its ID for Get website crawl results. Each page may use credits.
+    zh_Hans: 从起始网址发现站内链接，返回供读取结果使用的任务 ID。抓取可能按页消耗额度。
+  llm: Start one bounded site crawl and return its ID for Get website crawl results. Each page may use credits.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Webpage URL
+      zh_Hans: 网页网址
+    human_description:
+      en_US: A public webpage, such as https://example.com/.
+      zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+    llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+  - name: max_pages
+    type: number
+    form: form
+    label:
+      en_US: Maximum pages
+      zh_Hans: 最大页数
+    human_description:
+      en_US: Maximum pages including the seed.
+      zh_Hans: 包含起始页。
+    llm_description: Maximum pages including the seed.
+    default: 3
+    min: 1
+    max: 10
+    precision: 0
+  - name: max_depth
+    type: number
+    form: form
+    label:
+      en_US: Maximum depth
+      zh_Hans: 最大深度
+    human_description:
+      en_US: Link discovery depth.
+      zh_Hans: 站内链接发现深度。
+    llm_description: Link discovery depth.
+    default: 1
+    min: 0
+    max: 10
+    precision: 0
+  - name: js_render
+    type: boolean
+    form: form
+    label:
+      en_US: Render JavaScript
+      zh_Hans: JS 渲染
+    human_description:
+      en_US: Wait for JavaScript before extracting content.
+      zh_Hans: 提取前等待动态内容加载。
+    llm_description: Wait for JavaScript before extracting content.
+    default: false
+  - name: wait_ms
+    type: number
+    form: form
+    label:
+      en_US: JS wait (ms)
+      zh_Hans: 渲染等待（毫秒）
+    human_description:
+      en_US: Used only when JS rendering is enabled.
+      zh_Hans: 仅在启用 JS 渲染时生效。
+    llm_description: Used only when JS rendering is enabled.
+    default: 5000
+    min: 1000
+    max: 30000
+    precision: 0
+    show_on:
+      - variable: js_render
+        value: "true"
+extra:
+  python:
+    source: tools/site_crawl.py
+output_schema:
+  type: object
+  properties:
+    crawl_id:
+      type: string

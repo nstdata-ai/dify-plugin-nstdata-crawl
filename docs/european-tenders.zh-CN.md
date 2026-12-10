@@ -23,14 +23,14 @@
 
 ### 在招采模板里找 JS 渲染
 
-这两份英文 YAML 导出时绑定了 `nstdata-dev/nstdata-crawl:0.2.2`，只用「抓取网页」读取已选中的 TED 公告。先用模板默认配置就能演示。如果正文依赖 JavaScript，先确认工作区已安装插件 `0.3.0`，再打开相应节点的设置：
+Scout 和 Watch 的 YAML 都绑定了 GitHub Release `v0.3.0` 的正式包。导入前，在工作区安装该版本并配置一次自己的 Crawl 凭据。若市场显示较早版本，可通过 Dify 的 GitHub 安装入口选择 `v0.3.0`（工作区须接受该发行包）。若工作区仅允许安装市场签名的插件，请等市场提供对应版本后安装。导入后，以下节点已包含 **JS 渲染** 和 **渲染等待（毫秒）**。 [下载 v0.3.0 正式包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
 
 | 模板 | 画布上点哪个节点 | 查看哪个输出 |
 | --- | --- | --- |
 | Scout | **Crawl the first notice**、**Crawl the second notice**，分别配置 | 查看每个节点的 `text` 和 `truncated`，对照该卡片的 TED 公告编号。 |
-| Watch | **Verify the first notice with Crawl** | 有新增或变更时，该分支核验排序后的第一份公告，完整的变更清单来自 TED 结构化记录。 |
+| Watch | **Verify the first notice with Crawl** | 买方查询分支另有 **Crawl the first notice** 和 **Crawl the second notice**。有新增或变更时，订阅分支核验排序后的第一份公告，完整的变更清单来自 TED 结构化记录。 |
 
-在要渲染的节点里打开 **JS 渲染**，将 **渲染等待（毫秒）** 设为 `5000`。若旧模板里的节点没有此项，可以在同一画布临时新加一个 **抓取网页** 节点，检查工作区实际提供的工具版本。TED 搜索节点负责查找公告 ID；渲染设置在读取公告正文的 Crawl 节点里。
+两个模板的默认设置均为关闭渲染、等待值 `5000` 毫秒。按需点开表中的节点启用渲染，等待可设为 `1000–30000` 毫秒。TED 搜索节点负责查找公告 ID；渲染设置在读取公告正文的 Crawl 节点里。
 
 ## 第三步　在预览对话里试用
 

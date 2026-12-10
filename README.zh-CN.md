@@ -41,7 +41,7 @@
 | 最近有哪些采购方值得跟进？ | [Scout 即时查询](examples/workflows/european-tender-scout.en.yml) | 输入 `MRI equipment`。TED 检索近期公告，Crawl 读最多两家买方的公告正文。卡片给出买方、截止时间、原文链接，并说明正文是否得到核验。 |
 | 上次看过的品类，今天有哪些变化？ | [Watch 品类订阅](examples/workflows/european-tender-watch.en.yml) | 输入 `Follow MRI equipment` 建立基线，之后在同一对话输入 `Check for updates`。有变更时可对照前后两份公告。 |
 
-历史示例中，一家捷克医院把投标截止日期从 **2026 年 12 月 31 日**延到 **2027 年 1 月 6 日**。导入指南提供两条回放指令，可查看这次变更和原文链接。两个模板都调用单页抓取，导出时使用市场版 `0.2.2`；使用渲染开关时请确认画布节点已加载 `0.3.0`。 [导入、运行和解读结果](docs/european-tenders.zh-CN.md)
+历史示例中，一家捷克医院把投标截止日期从 **2026 年 12 月 31 日**延到 **2027 年 1 月 6 日**。导入指南提供两条回放指令，可查看这次变更和原文链接。两个模板直接绑定 GitHub Release `v0.3.0` 的单页抓取工具。先在工作区安装对应插件包，再导入模板。每个抓取节点都带有 JS 渲染开关，默认关闭，等待值为 5000 毫秒。 [导入、运行和解读结果](docs/european-tenders.zh-CN.md)
 
 ![Scout 工作流英文图解](docs/images/en/05-europe-flow.png)
 

@@ -10,9 +10,12 @@ app:
   icon_background: '#E0F2F1'
   use_icon_as_answer_icon: true
 dependencies:
-- type: marketplace
+- type: github
   value:
-    marketplace_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+    repo: nstdata-ai/dify-plugin-nstdata-crawl
+    version: v0.3.0
+    package: nstdata-crawl-0.3.0.difypkg
+    github_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.3.0@6ae2689f368c2579f8254e96a0c371876798ccedbbc38b0e80917bda5c5f336e
 workflow:
   features:
     opening_statement: Follow a procurement category to build a baseline. Check for changes in the same conversation.
@@ -345,7 +348,13 @@ workflow:
           max_retries: 0
           retry_interval: 0
           retry_enabled: false
-        tool_configurations: {}
+        tool_configurations:
+          js_render:
+            type: constant
+            value: false
+          wait_ms:
+            type: constant
+            value: 5000
         provider_show_name: nstdata-crawl
         params:
           url: ''
@@ -365,31 +374,50 @@ workflow:
             value: '{{#1870000000005.one#}}'
         is_team_authorization: true
         meta: null
-        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.3.0@6ae2689f368c2579f8254e96a0c371876798ccedbbc38b0e80917bda5c5f336e
         provider_type: builtin
         error_strategy: default-value
         provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
         paramSchemas:
-        - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
-          human_description:
-            en_US: A public webpage, such as https://example.com/.
+        - name: url
+          type: string
+          required: true
           form: llm
-          multiple: false
-          template: null
-          scope: null
-          name: url
           label:
             en_US: Webpage URL
-          placeholder: null
-          options: []
-          min: null
-          default: null
-          auto_generate: null
-          required: true
-          input_schema: null
-          type: string
-          max: null
-          precision: null
+            zh_Hans: 网页网址
+          human_description:
+            en_US: A public webpage, such as https://example.com/.
+            zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+          llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+        - name: js_render
+          type: boolean
+          form: form
+          label:
+            en_US: Render JavaScript
+            zh_Hans: JS 渲染
+          human_description:
+            en_US: Wait for JavaScript before extracting content.
+            zh_Hans: 提取前等待动态内容加载。
+          llm_description: Wait for JavaScript before extracting content.
+          default: false
+        - name: wait_ms
+          type: number
+          form: form
+          label:
+            en_US: JS wait (ms)
+            zh_Hans: 渲染等待（毫秒）
+          human_description:
+            en_US: Used only when JS rendering is enabled.
+            zh_Hans: 仅在启用 JS 渲染时生效。
+          llm_description: Used only when JS rendering is enabled.
+          default: 5000
+          min: 1000
+          max: 30000
+          precision: 0
+          show_on:
+          - variable: js_render
+            value: 'true'
         plugin_id: nstdata-dev/nstdata-crawl
         title: Crawl the first notice
         tool_label: Scrape webpage
@@ -533,7 +561,13 @@ workflow:
           max_retries: 0
           retry_interval: 0
           retry_enabled: false
-        tool_configurations: {}
+        tool_configurations:
+          js_render:
+            type: constant
+            value: false
+          wait_ms:
+            type: constant
+            value: 5000
         provider_show_name: nstdata-crawl
         params:
           url: ''
@@ -553,31 +587,50 @@ workflow:
             value: '{{#1870000000005.two#}}'
         is_team_authorization: true
         meta: null
-        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.3.0@6ae2689f368c2579f8254e96a0c371876798ccedbbc38b0e80917bda5c5f336e
         provider_type: builtin
         error_strategy: default-value
         provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
         paramSchemas:
-        - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
-          human_description:
-            en_US: A public webpage, such as https://example.com/.
+        - name: url
+          type: string
+          required: true
           form: llm
-          multiple: false
-          template: null
-          scope: null
-          name: url
           label:
             en_US: Webpage URL
-          placeholder: null
-          options: []
-          min: null
-          default: null
-          auto_generate: null
-          required: true
-          input_schema: null
-          type: string
-          max: null
-          precision: null
+            zh_Hans: 网页网址
+          human_description:
+            en_US: A public webpage, such as https://example.com/.
+            zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+          llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+        - name: js_render
+          type: boolean
+          form: form
+          label:
+            en_US: Render JavaScript
+            zh_Hans: JS 渲染
+          human_description:
+            en_US: Wait for JavaScript before extracting content.
+            zh_Hans: 提取前等待动态内容加载。
+          llm_description: Wait for JavaScript before extracting content.
+          default: false
+        - name: wait_ms
+          type: number
+          form: form
+          label:
+            en_US: JS wait (ms)
+            zh_Hans: 渲染等待（毫秒）
+          human_description:
+            en_US: Used only when JS rendering is enabled.
+            zh_Hans: 仅在启用 JS 渲染时生效。
+          llm_description: Used only when JS rendering is enabled.
+          default: 5000
+          min: 1000
+          max: 30000
+          precision: 0
+          show_on:
+          - variable: js_render
+            value: 'true'
         plugin_id: nstdata-dev/nstdata-crawl
         title: Crawl the second notice
         tool_label: Scrape webpage
@@ -1134,7 +1187,13 @@ workflow:
           max_retries: 0
           retry_interval: 0
           retry_enabled: false
-        tool_configurations: {}
+        tool_configurations:
+          js_render:
+            type: constant
+            value: false
+          wait_ms:
+            type: constant
+            value: 5000
         provider_show_name: nstdata-crawl
         params:
           url: ''
@@ -1154,31 +1213,50 @@ workflow:
             type: mixed
         is_team_authorization: true
         meta: null
-        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.2.2@e50d8dbbb6a93b1f4531bdca4dde217a005056d163c284fd1d0953a7454b9a8e
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.3.0@6ae2689f368c2579f8254e96a0c371876798ccedbbc38b0e80917bda5c5f336e
         provider_type: builtin
         error_strategy: default-value
         provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
         paramSchemas:
-        - llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
-          human_description:
-            en_US: A public webpage, such as https://example.com/.
+        - name: url
+          type: string
+          required: true
           form: llm
-          multiple: false
-          template: null
-          scope: null
-          name: url
           label:
             en_US: Webpage URL
-          placeholder: null
-          options: []
-          min: null
-          default: null
-          auto_generate: null
-          required: true
-          input_schema: null
-          type: string
-          max: null
-          precision: null
+            zh_Hans: 网页网址
+          human_description:
+            en_US: A public webpage, such as https://example.com/.
+            zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+          llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+        - name: js_render
+          type: boolean
+          form: form
+          label:
+            en_US: Render JavaScript
+            zh_Hans: JS 渲染
+          human_description:
+            en_US: Wait for JavaScript before extracting content.
+            zh_Hans: 提取前等待动态内容加载。
+          llm_description: Wait for JavaScript before extracting content.
+          default: false
+        - name: wait_ms
+          type: number
+          form: form
+          label:
+            en_US: JS wait (ms)
+            zh_Hans: 渲染等待（毫秒）
+          human_description:
+            en_US: Used only when JS rendering is enabled.
+            zh_Hans: 仅在启用 JS 渲染时生效。
+          llm_description: Used only when JS rendering is enabled.
+          default: 5000
+          min: 1000
+          max: 30000
+          precision: 0
+          show_on:
+          - variable: js_render
+            value: 'true'
         plugin_id: nstdata-dev/nstdata-crawl
         tool_label: Scrape webpage
       position:

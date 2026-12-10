@@ -23,14 +23,14 @@ The canvas labels, commands and report text are in English. For an English end-u
 
 ### Find the rendering control in the tender templates
 
-Both English YAML files were exported with `nstdata-dev/nstdata-crawl:0.2.2`. They use **Scrape webpage** to read individual notices selected from TED. You can run the demos with their original settings. For a page whose body loads with JavaScript, first check that the workspace has plugin `0.3.0`, then open the relevant node on the canvas.
+Both templates reference the official plugin asset from GitHub Release `v0.3.0`. Install the matching plugin and configure your workspace Crawl credential before importing. If Marketplace offers an earlier version, choose `v0.3.0` through Dify’s GitHub installer in a workspace that accepts the release package. If your workspace requires Marketplace signatures, install the matching Marketplace release when available. After import, the following nodes already include **Render JavaScript** and **JS wait (ms)**. [Get the v0.3.0 release](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
 
 | Template | Select these nodes | Output to inspect |
 | --- | --- | --- |
 | Scout | **Crawl the first notice** and **Crawl the second notice**, configured separately | Inspect each node’s `text` and `truncated` and compare the TED notice number with the buyer card. |
-| Watch | **Verify the first notice with Crawl** | When the comparison finds new or changed notices, this branch checks the first notice in the sorted report. The full list of changes comes from TED’s structured records. |
+| Watch | **Verify the first notice with Crawl** | The buyer-search branch also contains **Crawl the first notice** and **Crawl the second notice**. When the comparison finds new or changed notices, this branch checks the first notice in the sorted report. The full list of changes comes from TED’s structured records. |
 
-On each node that needs rendering, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. If an imported node lacks the control, add a fresh **Scrape webpage** node temporarily to inspect the tool version available in that workspace. The TED search node finds the notice IDs. The Crawl nodes handle rendering and body extraction.
+Both templates start with rendering off and a `5000` ms wait value. Enable rendering on the relevant node when needed and choose a wait of `1000–30000` ms. The TED search node finds the notice IDs. The Crawl nodes handle rendering and body extraction.
 
 ## 3. Run the example you chose
 

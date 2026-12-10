@@ -41,7 +41,7 @@ Each single-page operation submits one potentially billable scrape. A site crawl
 | Which buyers should I follow up with? | [Scout](examples/workflows/european-tender-scout.en.yml) | Send `MRI equipment`. TED finds recent notices and Crawl reads notices from up to two different buyers. Each card gives the buyer, deadline, source link and whether the notice body was verified. |
 | What changed in a category I already follow? | [Watch](examples/workflows/european-tender-watch.en.yml) | Send `Follow MRI equipment` to save a baseline. Later send `Check for updates` in the same chat. A changed notice links the previous and current versions. |
 
-In the recorded example, a Czech hospital moved its submission deadline from **December 31, 2026** to **January 6, 2027**. The import guide includes two replay commands to reproduce the comparison and inspect both sources. Both templates use single-page scrapes and were exported with Marketplace version `0.2.2`. To enable rendering, check that the canvas node exposes the `0.3.0` settings. [Import, run and interpret the results](docs/european-tenders.en.md)
+In the recorded example, a Czech hospital moved its submission deadline from **December 31, 2026** to **January 6, 2027**. The import guide includes two replay commands to reproduce the comparison and inspect both sources. Both templates use the single-page tool from GitHub Release `v0.3.0`. Install the matching plugin in the workspace before importing. Each scrape node includes its own JavaScript rendering control, off by default, with a 5,000 ms wait. [Import, run and interpret the results](docs/european-tenders.en.md)
 
 ![European Tender Scout workflow](docs/images/en/05-europe-flow.png)
 

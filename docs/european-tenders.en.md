@@ -9,6 +9,8 @@ Install **Nstdata Crawl** and test a scrape first. The plugin supplies the tools
 | Find buyers for a product and read up to two notices | [European Tender Scout](../examples/workflows/european-tender-scout.en.yml) | `MRI equipment` |
 | Compare notices for one category across successive checks | [European Tender Watch](../examples/workflows/european-tender-watch.en.yml) | `Follow MRI equipment` |
 
+**For a presentation**, select **Show recorded example** in Preview after importing either template. It displays excerpts saved from actual Crawl results on December 10, 2026, with links to TED. This command runs without a live scrape. Use the category prompts above for a live check.
+
 ## 1. Import one file
 
 Save the chosen `.yml` file to your computer. On GitHub, open the file and use **Download raw file**. In Dify **Studio**, open **Create → Import App → From file**. Choose the file and click **Create**. A workspace with an empty Studio may show **Import App** directly. The screenshot shows the Scout file. Use the same dialog for Watch.
@@ -32,13 +34,15 @@ Both templates reference the official plugin asset from GitHub Release `v0.3.0`.
 
 Both templates start with rendering off and a `5000` ms wait value. Enable rendering on the relevant node when needed and choose a wait of `1000–30000` ms. The TED search node finds the notice IDs. The Crawl nodes handle rendering and body extraction.
 
+**How source verification works.** The workflow checks the publication number and procurement description in Crawl Markdown and rejects truncated text. If verification fails, it requests the official TED XML for that number. It quotes the XML only if its publication number matches and it contains a procurement description. If neither source yields a verified body, the report keeps the search record’s lot description when available and links the notice for review. Recorded examples are available only through the explicit demo command.
+
 ## 3. Run the example you chose
 
 **Scout** — In **Preview**, send `MRI equipment`, `Fire alarm installation`, or an eight-digit category such as `CPV 33113000`. The workflow checks up to 20 recent competition notices from the last 90 days and selects up to two different buyers. Open the linked TED notice to verify the deadline and original wording. If a page cannot be read, the card identifies the structured TED record as its source.
 
 ![How the Scout workflow selects buyers and reads TED notices](images/en/05-europe-flow.png)
 
-**Read a Scout card.** Check the buyer, notice number and publication date, then look for a time zone on the deadline. Scout prioritizes single-lot opportunities with a verifiable upcoming deadline. If several lots have different dates or the deadline is ambiguous, open the relevant lot in the source. TED search can find a record even when the page request returns an access notice. If the card says `The full notice text could not be verified`, use the structured fields and source link, and leave the tender terms for manual review.
+**Read a Scout card.** Check the buyer, notice number and publication date, then look for a time zone on the deadline. Scout prioritizes single-lot opportunities with a verifiable upcoming deadline. If several lots have different dates or the deadline is ambiguous, open the relevant lot in the source. TED search can find a record even when the page request returns an access notice. If HTML verification fails, look for a linked TED XML excerpt. When only the search record is available, check the original tender terms before relying on the card.
 
 In a local comparison on December 10, 2026, Polish notice `840278-2026` returned HTTP 200 and the same 6,976 characters with rendering off and with a five-second render wait. Both bodies contained the notice number. When a result looks unusual, check the number, buyer and procurement text before acting on the card.
 

@@ -19,6 +19,7 @@ workflow:
   features:
     opening_statement: 告诉我你卖什么，我会找出不同采购单位并附上依据。数据源为欧洲 TED，保留公告当地时区。
     suggested_questions:
+    - 查看已核验样例
     - 医疗 核磁共振
     - 建筑 消防报警安装
     suggested_questions_after_answer:
@@ -63,15 +64,21 @@ workflow:
         x: 312
         y: 0
       data:
-        code: "import re,json\nfrom datetime import datetime,timedelta,timezone\ndef main(query):\n    help='输入「医疗 核磁共振」或「建筑\
-          \ 消防报警安装」。也可输入「CPV 33113000」替换为自己的八位采购品目代码。按 TED 近 90 天竞争类公告，找不同买家的采购需求。'\n    q=query.strip(); cpv={'医疗 核磁共振':'33113000','建筑\
-          \ 消防报警安装':'45312100','MRI':'33113000','核磁共振':'33113000','消防报警安装':'45312100'}.get(q)\n    if not cpv:\n        m=re.fullmatch(r'(?i:CPV)\\\
-          s+(\\d{8})',q);cpv=m[1] if m else None\n    if not cpv:return {'ok':'no','request':'','term':'','help':help}\n \
-          \   today=datetime.now(timezone(timedelta(hours=1))).date()\n    qry='classification-cpv = '+cpv+' AND form-type\
-          \ = competition AND publication-date >= '+(today-timedelta(days=89)).strftime('%Y%m%d')+' AND publication-date <=\
-          \ '+today.strftime('%Y%m%d')+' SORT BY publication-date DESC'\n    fields='publication-number publication-date notice-title\
-          \ buyer-name buyer-country notice-type deadline-receipt-tender-date-lot deadline-receipt-tender-time-lot title-lot\
-          \ procedure-identifier'.split()\n    return {'ok':'yes','request':json.dumps({'query':qry,'fields':fields,'page':1,'limit':20}),'term':cpv,'help':help}\n"
+        code: |
+          import re,json
+          from datetime import datetime,timedelta,timezone
+          def main(query):
+              if query.strip().casefold() == '查看已核验样例':
+                  return {'ok':'no', 'request':'', 'term':'', 'help':'**已核验的历史样例 · 2026-12-10 抓取留档**\n\n**Szpital Specjalistyczny w Kościerzynie sp. z o.o.** · [TED 840278-2026](https://ted.europa.eu/en/notice/-/detail/840278-2026)\n\n> Przedmiotem zamówienia jest dostawa, montaż i uruchomienie rezonansu magnetycznego.\n\n**Krajská zdravotní, a.s.** · [TED 846742-2026](https://ted.europa.eu/en/notice/-/detail/846742-2026)\n\n> Předmětem této veřejné zakázky je dodání 1 ks magnetické rezonance 3 T pro potřeby Radiodiagnostického oddělení Krajské zdravotní, a.s. – Nemocnice Teplice, o.z., spolu s odpovídajícím příslušenstvím, včetně pozáručního full servisu na dobu 96 měsíců.'}
+              help='输入「医疗 核磁共振」或「建筑 消防报警安装」。也可输入「CPV 33113000」替换为自己的八位采购品目代码。按 TED 近 90 天竞争类公告，找不同买家的采购需求。'
+              q=query.strip(); cpv={'医疗 核磁共振':'33113000','建筑 消防报警安装':'45312100','MRI':'33113000','核磁共振':'33113000','消防报警安装':'45312100'}.get(q)
+              if not cpv:
+                  m=re.fullmatch(r'(?i:CPV)\s+(\d{8})',q);cpv=m[1] if m else None
+              if not cpv:return {'ok':'no','request':'','term':'','help':help}
+              today=datetime.now(timezone(timedelta(hours=1))).date()
+              qry='classification-cpv = '+cpv+' AND form-type = competition AND publication-date >= '+(today-timedelta(days=89)).strftime('%Y%m%d')+' AND publication-date <= '+today.strftime('%Y%m%d')+' SORT BY publication-date DESC'
+              fields='publication-number publication-date notice-title buyer-name buyer-country notice-type deadline-receipt-tender-date-lot deadline-receipt-tender-time-lot title-lot description-lot procedure-identifier'.split()
+              return {'ok':'yes','request':json.dumps({'query':qry,'fields':fields,'page':1,'limit':20}),'term':cpv,'help':help}
         code_language: python3
         desc: ''
         title: 确定行业、产品和搜索范围
@@ -203,30 +210,49 @@ workflow:
         x: 1560
         y: 0
       data:
-        code: "import json,re\nfrom datetime import datetime,timezone\ndef main(body,status,term):\n    def out(summary,rows):\n\
-          \        def get(i,k,default):return rows[i][k] if len(rows)>i else default\n        return dict(count=str(len(rows)),one=get(0,'direct',''),two=get(1,'direct',''),c1=json.dumps(rows[0]\
-          \ if rows else {},ensure_ascii=False),c2=json.dumps(rows[1] if len(rows)>1 else {},ensure_ascii=False),summary=summary)\n\
-          \    try:\n        d=json.loads(body)\n        if int(status)!=200 or 'notices' not in d:raise ValueError()\n  \
-          \  except (TypeError,ValueError):return out('TED 官方检索未成功，请稍后重新查询。无法据此判断有无商机。',[])\n    def labels(value):\n    \
-          \    if not isinstance(value,dict) or not value:return []\n        v=value.get('eng') or next(iter(value.values()));return\
-          \ v if isinstance(v,list) else [v]\n    def single(value):return value[0] if isinstance(value,list) and len(value)==1\
-          \ else ''\n    rows=[];procedures=set()\n    for n in d['notices']:\n        ident=n.get('publication-number','')\n\
-          \        if not re.fullmatch(r'\\d+-\\d{4}',ident):continue\n        proc=n.get('procedure-identifier') or ident\n\
-          \        if proc in procedures:continue\n        procedures.add(proc)\n        lots=labels(n.get('title-lot'));\
-          \ day=single(n.get('deadline-receipt-tender-date-lot'));hour=single(n.get('deadline-receipt-tender-time-lot'));\
-          \ deadline=''\n        # TED search flattens lot fields. Only join the date and time for a single titled lot.\n\
-          \        if len(lots)==1 and day and hour and re.fullmatch(r'\\d\\d:\\d\\d:\\d\\d(?:Z|[+-]\\d\\d:\\d\\d)',hour):\n\
-          \            try:deadline=datetime.fromisoformat(day[:10]+'T'+hour.replace('Z','+00:00')).isoformat()\n        \
-          \    except ValueError:pass\n        org=' / '.join(labels(n.get('buyer-name')))\n        if not org:continue\n\
-          \        date=n.get('publication-date','')[:10]\n        rows.append(dict(id=ident,buyer=org,location=', '.join(n.get('buyer-country')\
-          \ or []),title=next(iter(labels(n.get('notice-title'))),ident),date=date,deadline=deadline,lot=lots[0] if len(lots)==1\
-          \ else '',url='https://ted.europa.eu/en/notice/-/detail/'+ident,direct='https://ted.europa.eu/en/notice/'+ident+'/html'))\n\
-          \    now=datetime.now(timezone.utc)\n    rows.sort(key=lambda r:(bool(r['deadline'] and datetime.fromisoformat(r['deadline'])>now),r['date']),reverse=True)\n\
-          \    picked=[];organizations=set()\n    for r in rows:\n        if r['buyer'] in organizations:continue\n      \
-          \  picked.append(r);organizations.add(r['buyer'])\n        if len(picked)==2:break\n    summary='## 欧洲公共采购 · CPV\
-          \ '+term+'\\n\\n近 90 天内的竞争类公告共 '+str(d.get('totalNoticeCount','未知'))+' 条。本次检查最新 '+str(len(d['notices']))+' 条，按程序去重，优先选可核到单标段未来截止时间的不同买家。'\n\
-          \    if d.get('timedOut'):summary+=' TED 提示搜索超时，返回结果可能不全。'\n    if not picked:summary+='\\n\\n本次未得到可列出的采购单位。'\n\
-          \    return out(summary,picked)\n"
+        code: |
+          import json,re
+          from datetime import datetime,timezone
+          def main(body,status,term):
+              def out(summary,rows):
+                  def get(i,k,default):return rows[i][k] if len(rows)>i else default
+                  return dict(count=str(len(rows)),one=get(0,'direct',''),two=get(1,'direct',''),c1=json.dumps(rows[0] if rows else {},ensure_ascii=False),c2=json.dumps(rows[1] if len(rows)>1 else {},ensure_ascii=False),summary=summary)
+              try:
+                  d=json.loads(body)
+                  if int(status)!=200 or 'notices' not in d:raise ValueError()
+              except (TypeError,ValueError):return out('TED 官方检索未成功，请稍后重新查询。无法据此判断有无商机。',[])
+              def labels(value):
+                  if not isinstance(value,dict) or not value:return []
+                  v=value.get('eng') or next(iter(value.values()));return v if isinstance(v,list) else [v]
+              def single(value):return value[0] if isinstance(value,list) and len(value)==1 else ''
+              rows=[];procedures=set()
+              for n in d['notices']:
+                  ident=n.get('publication-number','')
+                  if not re.fullmatch(r'\d+-\d{4}',ident):continue
+                  proc=n.get('procedure-identifier') or ident
+                  if proc in procedures:continue
+                  procedures.add(proc)
+                  lots=labels(n.get('title-lot')); day=single(n.get('deadline-receipt-tender-date-lot'));hour=single(n.get('deadline-receipt-tender-time-lot')); deadline=''
+                  # TED search flattens lot fields. Only join the date and time for a single titled lot.
+                  if len(lots)==1 and day and hour and re.fullmatch(r'\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)',hour):
+                      try:deadline=datetime.fromisoformat(day[:10]+'T'+hour.replace('Z','+00:00')).isoformat()
+                      except ValueError:pass
+                  org=' / '.join(labels(n.get('buyer-name')))
+                  if not org:continue
+                  date=n.get('publication-date','')[:10]
+                  scope = next((s.strip() for s in labels(n.get('description-lot')) if isinstance(s,str) and s.strip()), '')
+                  rows.append(dict(id=ident,scope=scope[:480]+('…' if len(scope)>480 else ''),buyer=org,location=', '.join(n.get('buyer-country') or []),title=next(iter(labels(n.get('notice-title'))),ident),date=date,deadline=deadline,lot=lots[0] if len(lots)==1 else '',url='https://ted.europa.eu/en/notice/-/detail/'+ident,direct='https://ted.europa.eu/en/notice/'+ident+'/html'))
+              now=datetime.now(timezone.utc)
+              rows.sort(key=lambda r:(bool(r['deadline'] and datetime.fromisoformat(r['deadline'])>now),r['date']),reverse=True)
+              picked=[];organizations=set()
+              for r in rows:
+                  if r['buyer'] in organizations:continue
+                  picked.append(r);organizations.add(r['buyer'])
+                  if len(picked)==2:break
+              summary='## 欧洲公共采购 · CPV '+term+'\n\n近 90 天内的竞争类公告共 '+str(d.get('totalNoticeCount','未知'))+' 条。本次检查最新 '+str(len(d['notices']))+' 条，按程序去重，优先选可核到单标段未来截止时间的不同买家。'
+              if d.get('timedOut'):summary+=' TED 提示搜索超时，返回结果可能不全。'
+              if not picked:summary+='\n\n本次未得到可列出的采购单位。'
+              return out(summary,picked)
         code_language: python3
         desc: ''
         title: 按采购单位去重并选择待核公告
@@ -427,29 +453,61 @@ workflow:
         x: 2496
         y: 0
       data:
-        code: "import json,re\nfrom datetime import datetime,timezone\ndef main(meta,body,partial):\n    c=json.loads(meta);\
-          \ deadline=c['deadline']; date='单标段递交截止未核实，请查看原文对应标段。'\n    if deadline:\n        dt=datetime.fromisoformat(deadline);\
-          \ date=dt.strftime('%Y-%m-%d %H:%M')+' UTC'+deadline[-6:]+'（原公告时区）'\n    lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED\
-          \ 编号：'+c['id']+'　·　发布日期：'+c['date'],'**递交截止**　'+date]\n    if c['lot']:lines.append('采购标段原名：'+c['lot'])\n    clean='\
-          \ '.join((body or '').split())\n    if clean and str(partial).lower() not in ('true','1') and c['id'] in clean and\
-          \ not re.search(r'verify that you are not a robot|JavaScript is disabled',clean,re.I):\n        raw=body.replace('\\\
-          xa0',' ')\n        def field(text,key):\n            m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\n]+)',text)\n\
-          \            return m[1].strip() if m else ''\n        detail=field(raw,'Description')\n        lines.append('Crawl\
-          \ 采购范围原文：'+detail[:320]+('…' if len(detail)>320 else '') if detail else 'Crawl 已读取该公告。')\n        if c['lot']:\n\
-          \            lang=field(raw,'Languages in which tenders or requests to participate may be submitted')\n        \
-          \    if lang:lines.append('投标语言：'+{'Czech':'捷克语','Polish':'波兰语','English':'英语','German':'德语','French':'法语'}.get(lang,lang))\n\
-          \            section=raw.partition('\\nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n            fields=[]\n\
-          \            for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):\n                name=field(part,'Name');number=field(part,'Award\
-          \ criterion number');mode=field(part,'Category of award weight criterion')\n                if name and number and\
-          \ mode in ('Weight (percentage, exact)','Weight (points, exact)'):\n                    fields.append(name+'　'+number+('%'\
-          \ if 'percentage' in mode else ' 分'))\n            if fields:lines.append('评标依据：'+' / '.join(fields[:8]))\n    else:lines.append('本次网页正文未完整核实。上述项目及时间取自\
-          \ TED 官方结构化记录。')\n    lines+=['**销售下一步**　'+('先核对技术规格、投标语言、递交平台和后续更正，再判断能否响应。' if deadline and dt>datetime.now(timezone.utc)\
-          \ else '打开最新标段文件核对时间；已截止的项目可用于了解买方与后续需求。'),'[查看 TED 原公告]('+c['url']+')']\n    return {'card':'\\n\\n'.join(lines)}\n"
+        code: |
+          import json,re
+          from datetime import datetime,timezone
+          def notice_excerpt(body, partial, notice):
+              if not body or not notice or str(partial).lower() in ('true', '1'):
+                  return ''
+              text = body.replace('\xa0', ' ')
+              if re.search(r'(?im)^#{0,6}[ \t]*(?:Human verification|Just a moment[. …]*|Verify you are human)[ \t]*$', text[:1200]):
+                  return ''
+              number = re.search(r'(?im)^Notice publication number:[ \t]*([0-9]+-[0-9]{4})[ \t]*$', text)
+              description = re.search(r'(?im)^Description:[ \t]*(\S[^\n]*)', text)
+              if not number or number[1].lstrip('0') != notice.lstrip('0') or not description:
+                  return ''
+              return description[1].strip()
+
+          def main(meta,body,partial):
+              c=json.loads(meta); deadline=c['deadline']; date='单标段递交截止未核实，请查看原文对应标段。'
+              if deadline:
+                  dt=datetime.fromisoformat(deadline); date=dt.strftime('%Y-%m-%d %H:%M')+' UTC'+deadline[-6:]+'（原公告时区）'
+              lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED 编号：'+c['id']+'　·　发布日期：'+c['date'],'**递交截止**　'+date]
+              if c['lot']:lines.append('采购标段原名：'+c['lot'])
+              detail = notice_excerpt(body, partial, c['id'])
+              if detail:
+                  raw=body.replace('\xa0',' ')
+                  def field(text,key):
+                      m=re.search(r'(?im)^'+re.escape(key)+r':[ \t]*([^\n]+)',text)
+                      return m[1].strip() if m else ''
+                  lines.append('Crawl 采购范围原文：'+detail[:320]+('…' if len(detail)>320 else '') if detail else 'Crawl 已读取该公告。')
+                  if c['lot']:
+                      lang=field(raw,'Languages in which tenders or requests to participate may be submitted')
+                      if lang:lines.append('投标语言：'+{'Czech':'捷克语','Polish':'波兰语','English':'英语','German':'德语','French':'法语'}.get(lang,lang))
+                      section=raw.partition('\nAward criteria\n')[2].partition('\n5.1.11.')[0]
+                      fields=[]
+                      for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):
+                          name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category of award weight criterion')
+                          if name and number and mode in ('Weight (percentage, exact)','Weight (points, exact)'):
+                              fields.append(name+'　'+number+('%' if 'percentage' in mode else ' 分'))
+                      if fields:lines.append('评标依据：'+' / '.join(fields[:8]))
+              else:
+                  lines.append('Crawl 未能核验 HTML 公告正文。上述项目信息与时间取自 TED 官方结构化记录。')
+                  if c.get('scope'):
+                      lines.append('TED 官方标段说明摘录（原文）：'+'\n\n> '+c['scope'])
+              lines+=['**销售下一步**　'+('先核对技术规格、投标语言、递交平台和后续更正，再判断能否响应。' if deadline and dt>datetime.now(timezone.utc) else '打开最新标段文件核对时间；已截止的项目可用于了解买方与后续需求。'),'[查看 TED 原公告]('+c['url']+')']
+              return {'card':'\n\n'.join(lines), 'notice':c['id'], 'fallback':'no' if detail else 'yes'}
         code_language: python3
         desc: ''
         title: 核对采购范围与跟进动作
         outputs:
           card:
+            type: string
+            children: null
+          notice:
+            type: string
+            children: null
+          fallback:
             type: string
             children: null
         type: code
@@ -479,7 +537,7 @@ workflow:
       zIndex: 0
       id: '1870000000010'
       positionAbsolute:
-        x: 2808
+        x: 4368
         y: 0
       data:
         cases:
@@ -499,7 +557,7 @@ workflow:
         type: if-else
         selected: false
       position:
-        x: 2808
+        x: 4368
         y: 0
       type: custom
       height: 124
@@ -510,20 +568,20 @@ workflow:
       zIndex: 0
       id: '1870000000011'
       positionAbsolute:
-        x: 3120
+        x: 4680
         y: 280
       data:
-        answer: '{{#1870000000005.summary#}}
+        answer: |-
+          {{#1870000000005.summary#}}
 
-
-          {{#1870000000009.card#}}'
+          {{#onereport.output#}}
         desc: ''
         title: 交付一份客户线索
         type: answer
         variables: []
         selected: false
       position:
-        x: 3120
+        x: 4680
         y: 280
       type: custom
       height: 103
@@ -534,7 +592,7 @@ workflow:
       zIndex: 0
       id: '1870000000012'
       positionAbsolute:
-        x: 3120
+        x: 4680
         y: 0
       data:
         tool_node_version: '2'
@@ -619,7 +677,7 @@ workflow:
         type: tool
         selected: false
       position:
-        x: 3120
+        x: 4680
         y: 0
       type: custom
       height: 88
@@ -630,32 +688,64 @@ workflow:
       zIndex: 0
       id: '1870000000013'
       positionAbsolute:
-        x: 3432
+        x: 4992
         y: 0
       data:
-        code: "import json,re\nfrom datetime import datetime,timezone\ndef main(meta,body,partial):\n    c=json.loads(meta);\
-          \ deadline=c['deadline']; date='单标段递交截止未核实，请查看原文对应标段。'\n    if deadline:\n        dt=datetime.fromisoformat(deadline);\
-          \ date=dt.strftime('%Y-%m-%d %H:%M')+' UTC'+deadline[-6:]+'（原公告时区）'\n    lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED\
-          \ 编号：'+c['id']+'　·　发布日期：'+c['date'],'**递交截止**　'+date]\n    if c['lot']:lines.append('采购标段原名：'+c['lot'])\n    clean='\
-          \ '.join((body or '').split())\n    if clean and str(partial).lower() not in ('true','1') and c['id'] in clean and\
-          \ not re.search(r'verify that you are not a robot|JavaScript is disabled',clean,re.I):\n        raw=body.replace('\\\
-          xa0',' ')\n        def field(text,key):\n            m=re.search(r'(?im)^'+re.escape(key)+r':[ \\t]*([^\\n]+)',text)\n\
-          \            return m[1].strip() if m else ''\n        detail=field(raw,'Description')\n        lines.append('Crawl\
-          \ 采购范围原文：'+detail[:320]+('…' if len(detail)>320 else '') if detail else 'Crawl 已读取该公告。')\n        if c['lot']:\n\
-          \            lang=field(raw,'Languages in which tenders or requests to participate may be submitted')\n        \
-          \    if lang:lines.append('投标语言：'+{'Czech':'捷克语','Polish':'波兰语','English':'英语','German':'德语','French':'法语'}.get(lang,lang))\n\
-          \            section=raw.partition('\\nAward criteria\\n')[2].partition('\\n5.1.11.')[0]\n            fields=[]\n\
-          \            for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):\n                name=field(part,'Name');number=field(part,'Award\
-          \ criterion number');mode=field(part,'Category of award weight criterion')\n                if name and number and\
-          \ mode in ('Weight (percentage, exact)','Weight (points, exact)'):\n                    fields.append(name+'　'+number+('%'\
-          \ if 'percentage' in mode else ' 分'))\n            if fields:lines.append('评标依据：'+' / '.join(fields[:8]))\n    else:lines.append('本次网页正文未完整核实。上述项目及时间取自\
-          \ TED 官方结构化记录。')\n    lines+=['**销售下一步**　'+('先核对技术规格、投标语言、递交平台和后续更正，再判断能否响应。' if deadline and dt>datetime.now(timezone.utc)\
-          \ else '打开最新标段文件核对时间；已截止的项目可用于了解买方与后续需求。'),'[查看 TED 原公告]('+c['url']+')']\n    return {'card':'\\n\\n'.join(lines)}\n"
+        code: |
+          import json,re
+          from datetime import datetime,timezone
+          def notice_excerpt(body, partial, notice):
+              if not body or not notice or str(partial).lower() in ('true', '1'):
+                  return ''
+              text = body.replace('\xa0', ' ')
+              if re.search(r'(?im)^#{0,6}[ \t]*(?:Human verification|Just a moment[. …]*|Verify you are human)[ \t]*$', text[:1200]):
+                  return ''
+              number = re.search(r'(?im)^Notice publication number:[ \t]*([0-9]+-[0-9]{4})[ \t]*$', text)
+              description = re.search(r'(?im)^Description:[ \t]*(\S[^\n]*)', text)
+              if not number or number[1].lstrip('0') != notice.lstrip('0') or not description:
+                  return ''
+              return description[1].strip()
+
+          def main(meta,body,partial):
+              c=json.loads(meta); deadline=c['deadline']; date='单标段递交截止未核实，请查看原文对应标段。'
+              if deadline:
+                  dt=datetime.fromisoformat(deadline); date=dt.strftime('%Y-%m-%d %H:%M')+' UTC'+deadline[-6:]+'（原公告时区）'
+              lines=['### '+c['buyer']+' · '+c['location'],c['title'],'TED 编号：'+c['id']+'　·　发布日期：'+c['date'],'**递交截止**　'+date]
+              if c['lot']:lines.append('采购标段原名：'+c['lot'])
+              detail = notice_excerpt(body, partial, c['id'])
+              if detail:
+                  raw=body.replace('\xa0',' ')
+                  def field(text,key):
+                      m=re.search(r'(?im)^'+re.escape(key)+r':[ \t]*([^\n]+)',text)
+                      return m[1].strip() if m else ''
+                  lines.append('Crawl 采购范围原文：'+detail[:320]+('…' if len(detail)>320 else '') if detail else 'Crawl 已读取该公告。')
+                  if c['lot']:
+                      lang=field(raw,'Languages in which tenders or requests to participate may be submitted')
+                      if lang:lines.append('投标语言：'+{'Czech':'捷克语','Polish':'波兰语','English':'英语','German':'德语','French':'法语'}.get(lang,lang))
+                      section=raw.partition('\nAward criteria\n')[2].partition('\n5.1.11.')[0]
+                      fields=[]
+                      for part in (re.split(r'(?im)^Criterion:',section)[1:] if section else []):
+                          name=field(part,'Name');number=field(part,'Award criterion number');mode=field(part,'Category of award weight criterion')
+                          if name and number and mode in ('Weight (percentage, exact)','Weight (points, exact)'):
+                              fields.append(name+'　'+number+('%' if 'percentage' in mode else ' 分'))
+                      if fields:lines.append('评标依据：'+' / '.join(fields[:8]))
+              else:
+                  lines.append('Crawl 未能核验 HTML 公告正文。上述项目信息与时间取自 TED 官方结构化记录。')
+                  if c.get('scope'):
+                      lines.append('TED 官方标段说明摘录（原文）：'+'\n\n> '+c['scope'])
+              lines+=['**销售下一步**　'+('先核对技术规格、投标语言、递交平台和后续更正，再判断能否响应。' if deadline and dt>datetime.now(timezone.utc) else '打开最新标段文件核对时间；已截止的项目可用于了解买方与后续需求。'),'[查看 TED 原公告]('+c['url']+')']
+              return {'card':'\n\n'.join(lines), 'notice':c['id'], 'fallback':'no' if detail else 'yes'}
         code_language: python3
         desc: ''
         title: 核对采购范围与跟进动作
         outputs:
           card:
+            type: string
+            children: null
+          notice:
+            type: string
+            children: null
+          fallback:
             type: string
             children: null
         type: code
@@ -674,7 +764,7 @@ workflow:
           - text
         selected: false
       position:
-        x: 3432
+        x: 4992
         y: 0
       type: custom
       height: 52
@@ -685,28 +775,383 @@ workflow:
       zIndex: 0
       id: '1870000000014'
       positionAbsolute:
-        x: 3744
+        x: 6864
         y: 0
       data:
-        answer: '{{#1870000000005.summary#}}
+        answer: |-
+          {{#1870000000005.summary#}}
 
+          {{#onereport.output#}}
 
-          {{#1870000000009.card#}}
-
-
-          {{#1870000000013.card#}}'
+          {{#tworeport.output#}}
         desc: ''
         title: 交付跨单位商机报告
         type: answer
         variables: []
         selected: false
       position:
-        x: 3744
+        x: 6864
         y: 0
       type: custom
       height: 103
       selected: false
       width: 242
+    - id: onegate
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 2808
+        y: 0
+      positionAbsolute:
+        x: 2808
+        y: 0
+      width: 242
+      height: 70
+      data:
+        type: if-else
+        title: 需要 XML 原文？
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: onemissing
+            varType: string
+            variable_selector:
+            - '1870000000009'
+            - fallback
+            comparison_operator: is
+            value: 'yes'
+    - id: onexml
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 3120
+        y: 180
+      positionAbsolute:
+        x: 3120
+        y: 180
+      width: 242
+      height: 70
+      data:
+        type: http-request
+        title: 读取 TED 公告 XML
+        method: get
+        url: https://ted.europa.eu/en/notice/{{#1870000000009.notice#}}/xml
+        headers: 'Accept: application/xml'
+        params: ''
+        authorization:
+          type: no-auth
+        timeout:
+          connect: 10
+          read: 15
+          write: 10
+        ssl_verify: true
+        error_strategy: default-value
+        default_value:
+        - key: body
+          type: string
+          value: ''
+        - key: status_code
+          type: number
+          value: 0
+        body:
+          type: none
+          data: []
+    - id: oneattachment
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 3432
+        y: 180
+      positionAbsolute:
+        x: 3432
+        y: 180
+      width: 242
+      height: 70
+      data:
+        type: document-extractor
+        title: 读取 XML 附件
+        variable_selector:
+        - onexml
+        - files
+        is_array_file: true
+        error_strategy: default-value
+        default_value:
+        - key: text
+          type: array[string]
+          value: '[]'
+    - id: oneverifyxml
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 3744
+        y: 180
+      positionAbsolute:
+        x: 3744
+        y: 180
+      width: 242
+      height: 70
+      data:
+        type: code
+        title: 核对公告编号与采购正文
+        code_language: python3
+        code: |
+          import re
+          import xml.etree.ElementTree as ET
+
+          def main(report, body, attachments, status, notice):
+              result = {'report': report}
+              if status != 200 or not re.fullmatch(r'[0-9]+-[0-9]{4}', notice or ''):
+                  return result
+              xml = body or next((value for value in (attachments or []) if value), '')
+              if not isinstance(xml, str) or len(xml) > 1000000 or '<!DOCTYPE' in xml.upper():
+                  return result
+              try:
+                  root = ET.fromstring(xml)
+              except (ValueError, ET.ParseError):
+                  return result
+              if root.tag.rsplit('}', 1)[-1] != 'ContractNotice':
+                  return result
+              number = root.findtext('.//{http://data.europa.eu/p27/eforms-ubl-extension-basic-components/1}NoticePublicationID', '')
+              if number.strip().lstrip('0') != notice.lstrip('0'):
+                  return result
+              projects = root.findall('./{*}ProcurementProject') + root.findall('./{*}ProcurementProjectLot/{*}ProcurementProject')
+              for project in projects:
+                  for desc in project.findall('./{*}Description'):
+                      text = ' '.join(''.join(desc.itertext()).split())
+                      if text:
+                          url = 'https://ted.europa.eu/en/notice/' + notice + '/xml'
+                          return {'report': report + '\n\n[TED 官方公告 XML · 采购说明原文](' + url + ')\n\n> ' + text[:480] + ('…' if len(text) > 480 else '')}
+              return result
+        variables:
+        - variable: report
+          value_selector:
+          - '1870000000009'
+          - card
+        - variable: notice
+          value_selector:
+          - '1870000000009'
+          - notice
+        - variable: status
+          value_selector:
+          - onexml
+          - status_code
+        - variable: body
+          value_selector:
+          - onexml
+          - body
+        - variable: attachments
+          value_selector:
+          - oneattachment
+          - text
+        outputs:
+          report:
+            type: string
+            children: null
+    - id: onereport
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 4056
+        y: 0
+      positionAbsolute:
+        x: 4056
+        y: 0
+      width: 242
+      height: 70
+      data:
+        type: variable-aggregator
+        title: 选用已核对的结果
+        output_type: string
+        variables:
+        - - oneverifyxml
+          - report
+        - - '1870000000009'
+          - card
+    - id: twogate
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 5304
+        y: 0
+      positionAbsolute:
+        x: 5304
+        y: 0
+      width: 242
+      height: 70
+      data:
+        type: if-else
+        title: 需要 XML 原文？
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: twomissing
+            varType: string
+            variable_selector:
+            - '1870000000013'
+            - fallback
+            comparison_operator: is
+            value: 'yes'
+    - id: twoxml
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 5616
+        y: 180
+      positionAbsolute:
+        x: 5616
+        y: 180
+      width: 242
+      height: 70
+      data:
+        type: http-request
+        title: 读取 TED 公告 XML
+        method: get
+        url: https://ted.europa.eu/en/notice/{{#1870000000013.notice#}}/xml
+        headers: 'Accept: application/xml'
+        params: ''
+        authorization:
+          type: no-auth
+        timeout:
+          connect: 10
+          read: 15
+          write: 10
+        ssl_verify: true
+        error_strategy: default-value
+        default_value:
+        - key: body
+          type: string
+          value: ''
+        - key: status_code
+          type: number
+          value: 0
+        body:
+          type: none
+          data: []
+    - id: twoattachment
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 5928
+        y: 180
+      positionAbsolute:
+        x: 5928
+        y: 180
+      width: 242
+      height: 70
+      data:
+        type: document-extractor
+        title: 读取 XML 附件
+        variable_selector:
+        - twoxml
+        - files
+        is_array_file: true
+        error_strategy: default-value
+        default_value:
+        - key: text
+          type: array[string]
+          value: '[]'
+    - id: twoverifyxml
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 6240
+        y: 180
+      positionAbsolute:
+        x: 6240
+        y: 180
+      width: 242
+      height: 70
+      data:
+        type: code
+        title: 核对公告编号与采购正文
+        code_language: python3
+        code: |
+          import re
+          import xml.etree.ElementTree as ET
+
+          def main(report, body, attachments, status, notice):
+              result = {'report': report}
+              if status != 200 or not re.fullmatch(r'[0-9]+-[0-9]{4}', notice or ''):
+                  return result
+              xml = body or next((value for value in (attachments or []) if value), '')
+              if not isinstance(xml, str) or len(xml) > 1000000 or '<!DOCTYPE' in xml.upper():
+                  return result
+              try:
+                  root = ET.fromstring(xml)
+              except (ValueError, ET.ParseError):
+                  return result
+              if root.tag.rsplit('}', 1)[-1] != 'ContractNotice':
+                  return result
+              number = root.findtext('.//{http://data.europa.eu/p27/eforms-ubl-extension-basic-components/1}NoticePublicationID', '')
+              if number.strip().lstrip('0') != notice.lstrip('0'):
+                  return result
+              projects = root.findall('./{*}ProcurementProject') + root.findall('./{*}ProcurementProjectLot/{*}ProcurementProject')
+              for project in projects:
+                  for desc in project.findall('./{*}Description'):
+                      text = ' '.join(''.join(desc.itertext()).split())
+                      if text:
+                          url = 'https://ted.europa.eu/en/notice/' + notice + '/xml'
+                          return {'report': report + '\n\n[TED 官方公告 XML · 采购说明原文](' + url + ')\n\n> ' + text[:480] + ('…' if len(text) > 480 else '')}
+              return result
+        variables:
+        - variable: report
+          value_selector:
+          - '1870000000013'
+          - card
+        - variable: notice
+          value_selector:
+          - '1870000000013'
+          - notice
+        - variable: status
+          value_selector:
+          - twoxml
+          - status_code
+        - variable: body
+          value_selector:
+          - twoxml
+          - body
+        - variable: attachments
+          value_selector:
+          - twoattachment
+          - text
+        outputs:
+          report:
+            type: string
+            children: null
+    - id: tworeport
+      type: custom
+      sourcePosition: right
+      targetPosition: left
+      position:
+        x: 6552
+        y: 0
+      positionAbsolute:
+        x: 6552
+        y: 0
+      width: 242
+      height: 70
+      data:
+        type: variable-aggregator
+        title: 选用已核对的结果
+        output_type: string
+        variables:
+        - - twoverifyxml
+          - report
+        - - '1870000000013'
+          - card
     edges:
     - zIndex: 0
       sourceHandle: source
@@ -836,13 +1281,13 @@ workflow:
         loop_id: null
     - zIndex: 0
       sourceHandle: source
-      id: 1870000000009source1870000000010
+      id: onereport-1870000000010
       target: '1870000000010'
       targetHandle: target
       type: custom
-      source: '1870000000009'
+      source: onereport
       data:
-        sourceType: code
+        sourceType: variable-aggregator
         targetType: if-else
         isInIteration: false
         isInLoop: false
@@ -892,18 +1337,162 @@ workflow:
         loop_id: null
     - zIndex: 0
       sourceHandle: source
-      id: 1870000000013source1870000000014
+      id: tworeport-1870000000014
       target: '1870000000014'
       targetHandle: target
       type: custom
-      source: '1870000000013'
+      source: tworeport
       data:
-        sourceType: code
+        sourceType: variable-aggregator
         targetType: answer
         isInIteration: false
         isInLoop: false
         iteration_id: null
         loop_id: null
+    - id: 1870000000009-source-onegate
+      type: custom
+      source: '1870000000009'
+      sourceHandle: source
+      target: onegate
+      targetHandle: target
+      data:
+        sourceType: code
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: onegate-false-onereport
+      type: custom
+      source: onegate
+      sourceHandle: 'false'
+      target: onereport
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: variable-aggregator
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: onegate-true-onexml
+      type: custom
+      source: onegate
+      sourceHandle: 'true'
+      target: onexml
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: http-request
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: onexml-source-oneattachment
+      type: custom
+      source: onexml
+      sourceHandle: source
+      target: oneattachment
+      targetHandle: target
+      data:
+        sourceType: http-request
+        targetType: document-extractor
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: oneattachment-source-oneverifyxml
+      type: custom
+      source: oneattachment
+      sourceHandle: source
+      target: oneverifyxml
+      targetHandle: target
+      data:
+        sourceType: document-extractor
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: oneverifyxml-source-onereport
+      type: custom
+      source: oneverifyxml
+      sourceHandle: source
+      target: onereport
+      targetHandle: target
+      data:
+        sourceType: code
+        targetType: variable-aggregator
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: 1870000000013-source-twogate
+      type: custom
+      source: '1870000000013'
+      sourceHandle: source
+      target: twogate
+      targetHandle: target
+      data:
+        sourceType: code
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: twogate-false-tworeport
+      type: custom
+      source: twogate
+      sourceHandle: 'false'
+      target: tworeport
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: variable-aggregator
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: twogate-true-twoxml
+      type: custom
+      source: twogate
+      sourceHandle: 'true'
+      target: twoxml
+      targetHandle: target
+      data:
+        sourceType: if-else
+        targetType: http-request
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: twoxml-source-twoattachment
+      type: custom
+      source: twoxml
+      sourceHandle: source
+      target: twoattachment
+      targetHandle: target
+      data:
+        sourceType: http-request
+        targetType: document-extractor
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: twoattachment-source-twoverifyxml
+      type: custom
+      source: twoattachment
+      sourceHandle: source
+      target: twoverifyxml
+      targetHandle: target
+      data:
+        sourceType: document-extractor
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - id: twoverifyxml-source-tworeport
+      type: custom
+      source: twoverifyxml
+      sourceHandle: source
+      target: tworeport
+      targetHandle: target
+      data:
+        sourceType: code
+        targetType: variable-aggregator
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
     viewport:
       x: 198.85437247249445
       y: 499.72382538933795

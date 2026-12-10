@@ -23,6 +23,8 @@ All tools use the hosted Nstdata Crawl MCP with one Crawl API key per workspace.
 
 ## Choose a tool
 
+> **Marketplace availability (December 10)** · Dify Marketplace currently offers **0.2.2**, which includes the first three tools below. **0.3.0 is under review** and will be available on Marketplace after approval. To use JavaScript rendering and multi-page crawls now, install the [0.3.0 GitHub release](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0). [Track the review](https://github.com/langgenius/dify-plugins/pull/4217)
+
 | Tool | What it returns | Example next step |
 | --- | --- | --- |
 | Scrape webpage | Main-content Markdown and `truncated`, which indicates whether the returned text was cut short | Send the text to a summary or evidence-extraction step. |
@@ -36,8 +38,6 @@ All tools use the hosted Nstdata Crawl MCP with one Crawl API key per workspace.
 1. In Dify Studio, open your workflow and select the node that reads the dynamic page. **Scrape webpage**, **Webpage to knowledge document**, **Extract product quote**, and **Crawl website** each have their own setting.
 2. In the node settings, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. Rendering defaults to off. The wait accepts 1,000–30,000 milliseconds.
 3. For a single-page scrape, open the node’s `text` output and look for the expected title, price, or notice number. A verification prompt can also have `truncated=false`. If the text is empty or contains a challenge, keep the source link for review.
-
-If the provider lists only the first three tools, check the installed version. Version `0.2.2` includes those three tools. Version `0.3.0` adds rendering controls and the two site-crawl tools. [Get the 0.3.0 package](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
 
 ### Pass a site crawl to the next node
 

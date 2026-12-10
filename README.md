@@ -20,13 +20,28 @@ Turn a public webpage into Markdown, a source-linked knowledge document, or a pr
 | Crawl website | A crawl ID | Start at a public URL and follow internal links. Set maximum pages (default 3, including the seed) and depth (default 1). |
 | Get website crawl results | Status, pages with Markdown and a cursor | Poll using the same crawl ID. When completed, pass `next_cursor` as `after_cursor` to read the next batch of two pages. |
 
-**Dynamic pages (v0.3.0).** Enable **Render JavaScript** on the submitting tool when the content loads after the initial HTML. Set the wait to 1,000–30,000 ms (default 5,000). Rendering is off by default. Check the Markdown for the content you need before sending it downstream.
+### Enable JavaScript rendering on the canvas (0.3.0)
+
+1. In Dify Studio, open your workflow and select the node that reads the dynamic page. **Scrape webpage**, **Webpage to knowledge document**, **Extract product quote**, and **Crawl website** each have their own setting.
+2. In the node settings, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. Rendering defaults to off. The wait accepts 1,000–30,000 milliseconds.
+3. For a single-page scrape, open the node’s `text` output and look for the expected title, price, or notice number. If you find a verification prompt or empty text, keep the source link for review.
+
+If the provider lists only the first three tools, check the installed version. Version `0.2.2` includes those three tools. Version `0.3.0` adds rendering controls and the two site-crawl tools. [Get the 0.3.0 package](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
+
+### Pass a site crawl to the next node
+
+Bind the `crawl_id` output of **Crawl website** to **Get website crawl results → Crawl ID**. Leave the cursor empty on the first call. The defaults cover up to three pages including the seed, at depth one. While the job is running, check the same ID again later. Once `status` is `completed`, read each entry in `pages` for its `url` and `markdown`, and check for per-page errors or truncation. If `next_cursor` has a value, pass it as `after_cursor` to the same results tool for the next batch of up to two pages.
 
 Each single-page operation submits one potentially billable scrape. A site crawl may use credits for multiple pages. The plugin follows content references and returns up to 32,000 Unicode characters. It reports truncation and does not automatically resubmit a timed-out scrape. [Privacy and data handling](plugin/PRIVACY.md). [Nstdata Privacy Policy](https://www.nstdata.io/privacy) · [Plugin support](mailto:developer@nstdata.io).
 
 ## Try the European tender workflows
 
-[Find notices with Scout](examples/workflows/european-tender-scout.en.yml) to see current opportunities and their sources. [Track changes with Watch](examples/workflows/european-tender-watch.en.yml) to establish a baseline, then see new notices and revised deadlines for your category. Download an English YAML file, import it in Studio, then select your workspace credential. [Workflow files and import steps](docs/european-tenders.en.md)
+| Question | Download the Dify template | First run |
+| --- | --- | --- |
+| Which buyers should I follow up with? | [Scout](examples/workflows/european-tender-scout.en.yml) | Send `MRI equipment`. TED finds recent notices and Crawl reads notices from up to two different buyers. Each card gives the buyer, deadline, source link and whether the notice body was verified. |
+| What changed in a category I already follow? | [Watch](examples/workflows/european-tender-watch.en.yml) | Send `Follow MRI equipment` to save a baseline. Later send `Check for updates` in the same chat. A changed notice links the previous and current versions. |
+
+In the recorded example, a Czech hospital moved its submission deadline from **December 31, 2026** to **January 6, 2027**. The import guide includes two replay commands to reproduce the comparison and inspect both sources. Both templates use single-page scrapes and were exported with Marketplace version `0.2.2`. To enable rendering, check that the canvas node exposes the `0.3.0` settings. [Import, run and interpret the results](docs/european-tenders.en.md)
 
 ![European Tender Scout workflow](docs/images/en/05-europe-flow.png)
 

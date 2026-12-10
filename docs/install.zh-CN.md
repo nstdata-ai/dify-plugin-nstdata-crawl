@@ -14,6 +14,9 @@
 
 点击 **Install（安装）**，按提示选择目标工作区并确认。回到 Dify，进入 **Integrations → Tools → Tool Plugin（集成 → 工具 → 工具插件）**，打开 **nstdata-crawl**。详情页会列出 **Scrape webpage**（抓取网页）、**Webpage to knowledge document**（网页转知识库文档）和 **Extract product quote**（提取商品报价）。
 
+
+**核对版本。** 上述三个工具可用于 `0.2.2`。安装 `0.3.0` 后还会看到「多页抓取网站」和「读取多页抓取结果」。如果市场提供的仍是旧版，需要立即使用新版时，可按文末的 GitHub 或本地包步骤安装。
+
 | v0.2.2 插件包图标 | 官方市场的安装按钮 |
 | --- | --- |
 | <img src="images/quickstart/release-icon.png" width="100" alt="Nstdata Crawl v0.2.2"> | <img src="images/quickstart/market-install-action.png" width="230" alt="Install"> |
@@ -32,6 +35,8 @@
 4. 打开输出查看 `markdown`。本次自托管实测返回的正文以 **“This domain is for use in documentation examples”** 开头。工具输出里的 `truncated` 表示正文是否被截断。看到实际正文，就验证了从凭据到抓取的完整链路。
 
 ![真实抓取 example.com 后返回的英文正文](images/quickstart/smoke-result.png)
+
+**测试动态网页（0.3.0）。** 点击画布上刚用过的「抓取网页」，把网址改为 `https://quotes.toscrape.com/js/`。在该节点设置中打开 **JS 渲染**，将 **渲染等待（毫秒）** 设为 `5000`。再次运行，在映射的 `markdown` 输出中找一条引文和作者。这个开关只作用于当前节点。
 
 到这里就可以在自己的工作流里使用抓取工具。需要体验欧洲招采示例时，再看[单独的工作流导入教程](european-tenders.zh-CN.md)。
 

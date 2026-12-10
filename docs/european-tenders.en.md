@@ -21,13 +21,30 @@ Open the imported canvas. Select a **Crawl** tool node and check that it uses **
 
 The canvas labels, commands and report text are in English. For an English end-user interface, also set the published web app’s **display language** to **English**. Official buyer names and linked source notices retain their original spelling.
 
+### Find the rendering control in the tender templates
+
+Both English YAML files were exported with `nstdata-dev/nstdata-crawl:0.2.2`. They use **Scrape webpage** to read individual notices selected from TED. You can run the demos with their original settings. For a page whose body loads with JavaScript, first check that the workspace has plugin `0.3.0`, then open the relevant node on the canvas.
+
+| Template | Select these nodes | Output to inspect |
+| --- | --- | --- |
+| Scout | **Crawl the first notice** and **Crawl the second notice**, configured separately | Inspect each node’s `text` and `truncated` and compare the TED notice number with the buyer card. |
+| Watch | **Verify the first notice with Crawl** | When the comparison finds new or changed notices, this branch checks the first notice in the sorted report. The full list of changes comes from TED’s structured records. |
+
+On each node that needs rendering, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. If an imported node lacks the control, add a fresh **Scrape webpage** node temporarily to inspect the tool version available in that workspace. The TED search node finds the notice IDs. The Crawl nodes handle rendering and body extraction.
+
 ## 3. Run the example you chose
 
 **Scout** — In **Preview**, send `MRI equipment`, `Fire alarm installation`, or an eight-digit category such as `CPV 33113000`. The workflow checks up to 20 recent competition notices from the last 90 days and selects up to two different buyers. Open the linked TED notice to verify the deadline and original wording. If a page cannot be read, the card identifies the structured TED record as its source.
 
 ![How the Scout workflow selects buyers and reads TED notices](images/en/05-europe-flow.png)
 
+**Read a Scout card.** Check the buyer, notice number and publication date, then look for a time zone on the deadline. Scout prioritizes single-lot opportunities with a verifiable upcoming deadline. If several lots have different dates or the deadline is ambiguous, open the relevant lot in the source. TED search can find a record even when the page request returns an access notice. If the card says `The full notice text could not be verified`, use the structured fields and source link, and leave the tender terms for manual review.
+
+In a local comparison on December 10, 2026, Polish notice `840278-2026` returned HTTP 200 and the same 6,976 characters with rendering off and with a five-second render wait. Both bodies contained the notice number. When a result looks unusual, check the number, buyer and procurement text before acting on the card.
+
 **Watch** — In a fresh chat, send `Follow MRI equipment` or `Follow CPV 33113000`. The first check creates a baseline. Later, send `Check for updates` in the **same conversation**. The report lists new notices and changes to tracked fields with source links. Use `My subscription` to check the category, `Unfollow` to stop following it, or a separate conversation for another category.
+
+Watch compares the deadline, title, buyer, official correction and procurement scope on matched records. The report links the current notice and includes the earlier source when a previous version was matched. Read the outcome even if no alerts appeared. `No new notices or changes to tracked fields` means the comparison completed. `Check incomplete` means another check is needed and the last successful baseline was retained.
 
 ### Reproduce a real deadline change
 

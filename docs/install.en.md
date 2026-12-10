@@ -14,6 +14,9 @@ Open **Marketplace** in Dify and search for **Nstdata Crawl**. If the search is 
 
 Click **Install**, select the intended workspace if prompted, and confirm. Back in Dify, open **Integrations → Tools → Tool Plugin** and select **nstdata-crawl**. The installed tool provider lists **Scrape webpage**, **Webpage to knowledge document**, and **Extract product quote**.
 
+
+**Check the version.** Those three tools are available in `0.2.2`. With `0.3.0` installed, the provider also lists **Crawl website** and **Get website crawl results**. If Marketplace still offers an earlier version, use the GitHub or local package instructions below to install the release you need.
+
 | Plugin icon in v0.2.2 | Install button in Marketplace |
 | --- | --- |
 | <img src="images/quickstart/release-icon.png" width="100" alt="Nstdata Crawl v0.2.2"> | <img src="images/quickstart/market-install-action.png" width="230" alt="Install"> |
@@ -32,6 +35,8 @@ Open **API Key Authorization Configuration** on the installed plugin. Give the c
 4. Look for the page body in `markdown`. In our self-hosted test, it began **“This domain is for use in documentation examples”**. The tool’s `truncated` flag tells you if the text is partial. A successful save in the credential form alone does not test a scrape.
 
 ![The Markdown body returned by a real scrape of example.com](images/quickstart/smoke-result.png)
+
+**Test a dynamic page (0.3.0).** Select the same **Scrape webpage** node on the canvas and change the URL to `https://quotes.toscrape.com/js/`. In that node’s settings, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. Run again and look for a quotation and its author in the mapped `markdown` output. The setting applies to this node.
 
 The plugin is ready to use in your own workflows. To try the European tender examples, continue to the [separate workflow import guide](european-tenders.en.md).
 

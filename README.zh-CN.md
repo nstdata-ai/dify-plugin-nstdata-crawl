@@ -20,13 +20,28 @@
 | 多页抓取网站 | 站点任务 ID | 从起始网址发现站内链接。最大页数默认 3（含起始页），深度默认 1。 |
 | 读取多页抓取结果 | 状态、每页 Markdown 和游标 | 轮询同一任务 ID。完成后每批读取两页，使用返回的 `next_cursor` 作为 `after_cursor` 继续。 |
 
-**动态网页（v0.3.0）**：如果所需内容在网页加载后才出现，在提交任务的工具中打开「JS 渲染」。等待时间可设为 1000–30000 毫秒，默认 5000 毫秒。渲染默认关闭。将正文交给下游前，请核对是否包含所需内容。
+### 在画布里开启 JS 渲染（0.3.0）
+
+1. 在 Dify Studio 打开工作流，点击需要读取动态内容的工具节点。**抓取网页、网页转知识库文档、提取商品报价、多页抓取网站**都提供此设置。
+2. 在该节点的设置里打开 **JS 渲染**，将 **渲染等待（毫秒）** 设为 `5000`。开关默认关闭，等待可设为 1000～30000 毫秒。每个节点独立设置。
+3. 单页抓取后查看节点的 `text`，核对预期标题、报价或公告编号。遇到验证提示或空正文时，保留原文链接供复核。
+
+如果工作区只列出前三个工具，先核对已安装版本。`0.2.2` 提供原有三个工具，`0.3.0` 增加渲染选项和多页抓取。[获取 0.3.0 插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
+
+### 把多页结果交给下游
+
+将 **多页抓取网站** 输出的 `crawl_id` 绑定到 **读取多页抓取结果 → 站点任务 ID**，首次将游标留空。默认最多 3 页（含入口），深度为 1。任务仍在进行时，稍后用同一个 ID 查询。返回 `completed` 后，逐条读取 `pages` 中的 `url` 和 `markdown`，检查各页的错误和截断标记。若有 `next_cursor`，将它传给同一结果工具的 `after_cursor` 读取下一批，每批最多两页。
 
 单页工具每次提交一次可能计费的抓取。多页任务可能按多页计费。插件会读取正文引用，最多返回 32,000 个 Unicode 字符，并标记截断。提交后超时不会自动再次抓取。[隐私与数据说明](plugin/PRIVACY.md)。[Nstdata 隐私政策](https://www.nstdata.io/privacy) · [插件支持邮箱](mailto:developer@nstdata.io)。
 
 ## 导入欧洲招采工作流
 
-[查一次公告（Scout）](examples/workflows/european-tender-scout.en.yml)，查看当前机会并打开原文。[持续跟踪变化（Watch）](examples/workflows/european-tender-watch.en.yml)，首次建立基线，后续检查只列出所关注品类的新增公告和变更。下载所需的英文 YAML，在工作室导入后选择自己的工作区凭据。[英文模板和导入步骤](docs/european-tenders.zh-CN.md)
+| 你想知道什么 | 下载英文 Dify 模板 | 第一次运行会看到什么 |
+| --- | --- | --- |
+| 最近有哪些采购方值得跟进？ | [Scout 即时查询](examples/workflows/european-tender-scout.en.yml) | 输入 `MRI equipment`。TED 检索近期公告，Crawl 读最多两家买方的公告正文。卡片给出买方、截止时间、原文链接，并说明正文是否得到核验。 |
+| 上次看过的品类，今天有哪些变化？ | [Watch 品类订阅](examples/workflows/european-tender-watch.en.yml) | 输入 `Follow MRI equipment` 建立基线，之后在同一对话输入 `Check for updates`。有变更时可对照前后两份公告。 |
+
+历史示例中，一家捷克医院把投标截止日期从 **2026 年 12 月 31 日**延到 **2027 年 1 月 6 日**。导入指南提供两条回放指令，可查看这次变更和原文链接。两个模板都调用单页抓取，导出时使用市场版 `0.2.2`；使用渲染开关时请确认画布节点已加载 `0.3.0`。 [导入、运行和解读结果](docs/european-tenders.zh-CN.md)
 
 ![Scout 工作流英文图解](docs/images/en/05-europe-flow.png)
 

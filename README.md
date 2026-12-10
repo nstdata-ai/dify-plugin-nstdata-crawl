@@ -13,10 +13,6 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**European Tender Watch · Historical replay.** A Czech hospital moved its MRI tender deadline from December 31 to January 6. The report links both notices so the buyer’s wording can be checked.
-
-<a href="docs/european-tenders.en.md"><img src="docs/images/quickstart/watch-result.png" alt="Dify Watch run showing one new notice and one deadline change, with links to the TED notices" width="700"></a>
-
 ## Install from Dify Marketplace
 
 All tools use the hosted Nstdata Crawl MCP with one Crawl API key per workspace.
@@ -56,7 +52,16 @@ Each single-page operation submits one potentially billable scrape. A site crawl
 | Which buyers should I follow up with? | [Scout](examples/workflows/european-tender-scout.en.yml) | Send `MRI equipment`. TED finds recent notices and Crawl reads notices from up to two different buyers. Each card gives the buyer, deadline, source link and whether the notice body was verified. |
 | What changed in a category I already follow? | [Watch](examples/workflows/european-tender-watch.en.yml) | Send `Follow MRI equipment` to save a baseline. Later send `Check for updates` in the same chat. A changed notice links the previous and current versions. |
 
-In the recorded example, a Czech hospital moved its submission deadline from **December 31, 2026** to **January 6, 2027**. The import guide includes two replay commands to reproduce the comparison and inspect both sources. Both templates use the single-page tool from GitHub Release `v0.3.0`. Install the matching plugin in the workspace before importing. Each scrape node includes its own JavaScript rendering control, off by default, with a 5,000 ms wait. [Import, run and interpret the results](docs/european-tenders.en.md)
+Both templates use the single-page tool from GitHub Release `v0.3.0`. Install the matching plugin in the workspace before importing. Each scrape node includes its own JavaScript rendering control, off by default, with a 5,000 ms wait. [Import, run and interpret the results](docs/european-tenders.en.md)
+
+<details>
+<summary>View the Watch report with both tender deadlines</summary>
+
+In the recorded example, a Czech hospital moved its submission deadline from **December 31, 2026** to **January 6, 2027**. The import guide includes two replay commands to reproduce the comparison and inspect both sources.
+
+<img src="docs/images/quickstart/watch-result.png" alt="Dify Watch run showing one new notice and one deadline change, with links to the TED notices" width="700">
+
+</details>
 
 ![European Tender Scout workflow](docs/images/en/05-europe-flow.png)
 

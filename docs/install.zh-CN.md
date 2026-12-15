@@ -12,14 +12,14 @@
 
 ## 第二步　安装到自己的工作区
 
-点击 **Install（安装）**，按提示选择目标工作区并确认。回到 Dify，进入 **Integrations → Tools → Tool Plugin（集成 → 工具 → 工具插件）**，打开 **nstdata-crawl**。详情页会列出 **Scrape webpage**（抓取网页）、**Webpage to knowledge document**（网页转知识库文档）和 **Extract product quote**（提取商品报价）。
+点击 **Install（安装）**，选择目标工作区并确认。已有旧版时，在该工作区的插件管理页将 **nstdata-crawl** 更新到 **0.3.0**。自托管用户请先核对 Dify 版本，市场标注的最低版本为 **1.20.0**。
 
+在 **Integrations → Tools → Tool Plugin（集成 → 工具 → 工具插件）** 打开 **nstdata-crawl**，确认能看到五个工具。
 
-**核对版本。** 上述三个工具可用于 `0.2.2`。安装 `0.3.0` 后还会看到「多页抓取网站」和「读取多页抓取结果」。如果市场提供的仍是旧版，需要立即使用新版时，可按文末的 GitHub 或本地包步骤安装。
+- **单页处理**　抓取网页、网页转知识库文档、提取商品报价。Scout 和 Watch 都用「抓取网页」。
+- **多页处理**　用「多页抓取网站」提交任务，再用「读取多页抓取结果」查询任务并读取各页正文。
 
-| v0.2.2 插件包图标 | 官方市场的安装按钮 |
-| --- | --- |
-| <img src="images/quickstart/release-icon.png" width="100" alt="Nstdata Crawl v0.2.2"> | <img src="images/quickstart/market-install-action.png" width="230" alt="Install"> |
+![官方市场安装按钮](images/quickstart/market-install-action.png)
 
 ## 第三步　配置 Crawl API Key
 

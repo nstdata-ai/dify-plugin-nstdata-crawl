@@ -23,7 +23,7 @@ All tools use the hosted Nstdata Crawl MCP with one Crawl API key per workspace.
 
 ## Choose a tool
 
-> **Marketplace availability (December 10)** · Dify Marketplace currently offers **0.2.2**, which includes the first three tools below. **0.3.0 is under review** and will be available on Marketplace after approval. To use JavaScript rendering and multi-page crawls now, install the [0.3.0 GitHub release](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0). [Track the review](https://github.com/langgenius/dify-plugins/pull/4217)
+> **Version 0.3.0 is available on [Dify Marketplace](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl).** If your workspace still shows only three tools, update the plugin. This release adds JavaScript rendering and two site crawl tools, bringing the total to five.
 
 | Tool | What it returns | Example next step |
 | --- | --- | --- |
@@ -47,12 +47,16 @@ Each single-page operation submits one potentially billable scrape. A site crawl
 
 ## Try the European tender workflows
 
+**[Illustrated guide · Import a template, verify a result and share the web app](docs/european-tenders.en.md)**
+
+TED supplies European procurement records. Nstdata Crawl checks the source notices. Each template is a standalone Chatflow with no language model to configure.
+
 | Question | Download the Dify template | First run |
 | --- | --- | --- |
-| Which buyers should I follow up with? | [Scout](examples/workflows/european-tender-scout.en.yml) | Send `MRI equipment`. TED finds recent notices and Crawl reads notices from up to two different buyers. Each card gives the buyer, deadline, source link and whether the notice body was verified. |
-| What changed in a category I already follow? | [Watch](examples/workflows/european-tender-watch.en.yml) | Send `Follow MRI equipment` to save a baseline. Later send `Check for updates` in the same chat. A changed notice links the previous and current versions. |
+| Which buyers should I follow up with? | [Scout](examples/workflows/european-tender-scout.marketplace.en.yml) | Send `MRI equipment`. TED finds recent notices and Crawl reads notices from up to two different buyers. Each card gives the buyer, deadline, source link and whether the notice body was verified. |
+| What changed in a category I already follow? | [Watch](examples/workflows/european-tender-watch.marketplace.en.yml) | Send `Follow MRI equipment` to save a baseline. Later send `Check for updates` in the same chat. A changed notice links the previous and current versions. |
 
-Both templates use the single-page tool from GitHub Release `v0.3.0`. Install the matching plugin in the workspace before importing. Each scrape node includes its own JavaScript rendering control, off by default, with a 5,000 ms wait. [Import, run and interpret the results](docs/european-tenders.en.md)
+The table links to templates for Marketplace 0.3.0. On GitHub, select **Download raw file**. In **Studio → Import App → From file**, select the `.yml`, confirm the workspace credential and try the prompt in **Preview**. Watch checks on demand. Daily delivery requires a scheduler. The guide above also links to templates for GitHub installations.
 
 <details>
 <summary>View the Watch report with both tender deadlines</summary>

@@ -12,14 +12,14 @@ Open **Marketplace** in Dify and search for **Nstdata Crawl**. If the search is 
 
 ## 2. Install it in your workspace
 
-Click **Install**, select the intended workspace if prompted, and confirm. Back in Dify, open **Integrations → Tools → Tool Plugin** and select **nstdata-crawl**. The installed tool provider lists **Scrape webpage**, **Webpage to knowledge document**, and **Extract product quote**.
+Click **Install** and confirm the target workspace. If an older version is installed, update **nstdata-crawl** to **0.3.0** in that workspace’s plugin manager. For self-hosted deployments, Marketplace lists **Dify 1.20.0** as the minimum version.
 
+Open **Integrations → Tools → Tool Plugin → nstdata-crawl** and check for five tools.
 
-**Check the version.** Those three tools are available in `0.2.2`. With `0.3.0` installed, the provider also lists **Crawl website** and **Get website crawl results**. If Marketplace still offers an earlier version, use the GitHub or local package instructions below to install the release you need.
+- **Single pages** — Scrape webpage, Webpage to knowledge document, and Extract product quote. Scout and Watch both use Scrape webpage.
+- **Multiple pages** — Start a job with Crawl website and use Get website crawl results to read its status and pages.
 
-| Plugin icon in v0.2.2 | Install button in Marketplace |
-| --- | --- |
-| <img src="images/quickstart/release-icon.png" width="100" alt="Nstdata Crawl v0.2.2"> | <img src="images/quickstart/market-install-action.png" width="230" alt="Install"> |
+![Install button in Marketplace](images/quickstart/market-install-action.png)
 
 ## 3. Connect your Crawl API key
 

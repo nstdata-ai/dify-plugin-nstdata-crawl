@@ -23,7 +23,7 @@
 
 ## 工具怎么选
 
-> **市场版本（12 月 10 日）**　Dify 官方市场目前提供 **0.2.2**，包含下表前三个工具。**0.3.0 正在审核中，待审核通过后上架**。想提前使用 JS 渲染和多页抓取，可以安装 [GitHub 上的 0.3.0 插件包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)。[查看审核进度](https://github.com/langgenius/dify-plugins/pull/4217)
+> **0.3.0 已在 [Dify 官方市场](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl) 上线。** 如果工作区仍只显示三个工具，请先更新插件。新版支持 JS 渲染和多页抓取，共提供五个工具。
 
 | 工具 | 返回内容 | 怎么接到下一步 |
 | --- | --- | --- |
@@ -47,12 +47,16 @@
 
 ## 导入欧洲招采工作流
 
+**[图文教程 · 下载模板、导入 Dify、验证结果、发布网页](docs/european-tenders.zh-CN.md)**
+
+欧盟招标公告平台 TED 提供公告记录，Nstdata Crawl 核验原文。下面两个示例都是独立的对话流（Chatflow），无需另外配置大模型。
+
 | 你想知道什么 | 下载英文 Dify 模板 | 第一次运行会看到什么 |
 | --- | --- | --- |
-| 最近有哪些采购方值得跟进？ | [Scout 即时查询](examples/workflows/european-tender-scout.en.yml) | 输入 `MRI equipment`。TED 检索近期公告，Crawl 读最多两家买方的公告正文。卡片给出买方、截止时间、原文链接，并说明正文是否得到核验。 |
-| 上次看过的品类，今天有哪些变化？ | [Watch 品类订阅](examples/workflows/european-tender-watch.en.yml) | 输入 `Follow MRI equipment` 建立基线，之后在同一对话输入 `Check for updates`。有变更时可对照前后两份公告。 |
+| 最近有哪些采购方值得跟进？ | [Scout 即时查询](examples/workflows/european-tender-scout.marketplace.en.yml) | 输入 `MRI equipment`。TED 检索近期公告，Crawl 读最多两家买方的公告正文。卡片给出买方、截止时间、原文链接，并说明正文是否得到核验。 |
+| 上次看过的品类，今天有哪些变化？ | [Watch 品类订阅](examples/workflows/european-tender-watch.marketplace.en.yml) | 输入 `Follow MRI equipment` 建立基线，之后在同一对话输入 `Check for updates`。有变更时可对照前后两份公告。 |
 
-两个模板直接绑定 GitHub Release `v0.3.0` 的单页抓取工具。先在工作区安装对应插件包，再导入模板。每个抓取节点都带有 JS 渲染开关，默认关闭，等待值为 5000 毫秒。 [导入、运行和解读结果](docs/european-tenders.zh-CN.md)
+表中模板适用于官方市场版 0.3.0。点击文件页的 **Download raw file**，然后在 **工作室 → 导入应用 → 从文件** 选择下载的 `.yml`。选好工作区凭据后，在 **预览** 输入表中指令。Watch 需要手动检查，定时推送需另配任务。使用 GitHub 发行包的用户请从上方教程选择对应模板。
 
 <details>
 <summary>查看 Watch 运行截图：投标截止日变更前后</summary>

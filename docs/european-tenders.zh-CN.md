@@ -4,10 +4,14 @@
 
 先安装 **Nstdata Crawl** 并完成一次测试抓取。插件提供工具，下面两个示例各自是一份可导入 Dify 的 **Chatflow（对话流）**。按用途任选一个即可。两个模板的画布、提示词和报告说明均为英文。[插件安装教程](install.zh-CN.md)
 
-| 想做什么 | 英文工作流文件 | 第一句输入 |
+| 想做什么 | 官方市场版 0.3.0 英文模板 | 第一句输入 |
 | --- | --- | --- |
-| 按产品找买方，读取最多两份采购公告 | [European Tender Scout](../examples/workflows/european-tender-scout.en.yml) | `MRI equipment` |
-| 关注一个采购品类，对比历次检查中的新增和变更 | [European Tender Watch](../examples/workflows/european-tender-watch.en.yml) | `Follow MRI equipment` |
+| 按产品找买方，读取最多两份采购公告 | [European Tender Scout](../examples/workflows/european-tender-scout.marketplace.en.yml) | `MRI equipment` |
+| 关注一个采购品类，对比历次检查中的新增和变更 | [European Tender Watch](../examples/workflows/european-tender-watch.marketplace.en.yml) | `Follow MRI equipment` |
+
+**先看插件来源。** 上表对应 [Dify 官方市场](https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl) 的 0.3.0。如果你从 GitHub Release 安装了 v0.3.0，请改用 [Scout 发行包版](../examples/workflows/european-tender-scout.en.yml) 或 [Watch 发行包版](../examples/workflows/european-tender-watch.en.yml)。两种来源的插件标识不同，模板的查询和核验逻辑相同。若导入时提示缺少插件，先核对工作区、安装来源和版本。
+
+**怎么选？** 如果销售团队想找正在采购磁共振设备的医院，从 Scout 开始。如果已经在跟进这类项目，想知道哪些截止日或采购范围变了，选 Watch。两者可以独立使用，无需先跑 Scout。模板没有大模型节点，实时查询需要 Dify 能访问 TED 检索服务和 Nstdata 托管 MCP。
 
 **现场演示**　导入任一英文模板后，在预览对话点 **Show recorded example**。它直接展示 2026 年 12 月 10 日留存的 Crawl 公告正文摘录及 TED 原文链接，无需现场联网抓取。要演示实时抓取，请使用表中的品类指令。
 
@@ -25,7 +29,7 @@
 
 ### 在招采模板里找 JS 渲染
 
-Scout 和 Watch 的 YAML 都绑定了 GitHub Release `v0.3.0` 的正式包。导入前，在工作区安装该版本并配置一次自己的 Crawl 凭据。若市场显示较早版本，可通过 Dify 的 GitHub 安装入口选择 `v0.3.0`（工作区须接受该发行包）。若工作区仅允许安装市场签名的插件，请等市场提供对应版本后安装。导入后，以下节点已包含 **JS 渲染** 和 **渲染等待（毫秒）**。 [下载 v0.3.0 正式包](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/releases/tag/v0.3.0)
+以下节点都使用「抓取网页」。在右侧设置面板找到 **Render JavaScript（JS 渲染）** 和 **JS wait (ms)（渲染等待）**。
 
 | 模板 | 画布上点哪个节点 | 查看哪个输出 |
 | --- | --- | --- |
@@ -38,7 +42,11 @@ Scout 和 Watch 的 YAML 都绑定了 GitHub Release `v0.3.0` 的正式包。导
 
 ## 第三步　在预览对话里试用
 
-**Scout 即时查询** — 在 **Preview（预览）** 输入 `MRI equipment`、`Fire alarm installation` 或 `CPV 33113000`。它会从最近 90 天内最新的最多 20 条竞争类公告中选择最多两家不同买方。点击结果中的 TED 链接核对截止时间及条款。正文读取失败时，卡片会注明哪些信息来自 TED 结构化记录。
+### Scout 即时查询
+
+先试一个内置品类。要查其他品类，请使用欧盟公共采购分类（CPV）的八位代码，例如 `CPV 45312100` 代表火灾报警系统安装。模板只识别预设品类名称和指定格式的代码。
+
+在 **Preview（预览）** 输入 `MRI equipment`、`Fire alarm installation` 或 `CPV 33113000`。它会从最近 90 天内最新的最多 20 条竞争类公告中选择最多两家不同买方。点击结果中的 TED 链接核对截止时间及条款。正文读取失败时，卡片会注明哪些信息来自 TED 结构化记录。
 
 ![Scout 英文工作流图解，从选择产品到核验公告](images/en/05-europe-flow.png)
 
@@ -46,7 +54,11 @@ Scout 和 Watch 的 YAML 都绑定了 GitHub Release `v0.3.0` 的正式包。导
 
 在 2026 年 12 月 10 日的本地对照中，波兰公告 `840278-2026` 关闭渲染与开启后等待 5 秒，两次均返回 HTTP 200，取得相同的 6,976 个字符，正文中包含该公告编号。遇到结果可疑时，先核对编号、买方和采购内容，再决定这份卡片能否用于跟进。
 
-**Watch 品类订阅** — 新开对话输入 `Follow MRI equipment` 或 `Follow CPV 33113000`，首次建立基线。之后在**同一对话**输入 `Check for updates`，即可查看新增及已监测字段的变更和原文链接。用 `My subscription` 查看当前品类，用 `Unfollow` 取消关注。关注第二个品类时另开对话。
+### Watch 品类订阅
+
+首次关注时，Watch 会把最近七天查到的公告存作比较起点。看到 `Baseline saved` 就表示已保存。首次不发送已有公告的提醒，也无需等待 Crawl 抓取每一页。下一次检查发现新增或变更后，才会核验排在第一位的公告正文。
+
+新开对话输入 `Follow MRI equipment` 或 `Follow CPV 33113000`，首次建立基线。之后在**同一对话**输入 `Check for updates`，即可查看新增及已监测字段的变更和原文链接。用 `My subscription` 查看当前品类，用 `Unfollow` 取消关注。关注第二个品类时另开对话。
 
 Watch 比较可匹配记录的截止时间、标题、买方、官方更正说明和采购范围。报告提供当前公告链接；匹配到之前版本时也提供旧链接。空结果要看报告措辞：`No new notices or changes to tracked fields` 表示这次比对已完成；`Check incomplete` 表示需要再查，助手保留上一次成功的基线。
 
@@ -61,6 +73,15 @@ Watch 比较可匹配记录的截止时间、标题、买方、官方更正说�
 ![英文工作流的实测日报，显示延期前后时间和两份原文链接](images/quickstart/watch-result.png)
 
 这是一次历史回放，实时查询结果取决于当天可查的公告。[上次公告](https://ted.europa.eu/en/notice/-/detail/830516-2026) · [本次公告](https://ted.europa.eu/en/notice/-/detail/846742-2026)
+
+## 第四步　发布成同事可以打开的网页
+
+1. 在 **预览** 完成一次实时查询。Scout 要能看到买方卡片及 TED 来源，Watch 要能保存关注并在同一会话检查更新。`Show recorded example` 只用于展示历史结果。
+2. 在选定的对话流右上角点 **Publish（发布）**，确认发布当前版本。在 **Access Point（访问入口）** 复制 Web App 链接。两个应用分别发布，各自有独立链接。
+3. 按团队要求限制访问，用同事的账号和网络打开链接测试。自托管地址如果指向 `localhost`，同事无法从另一台电脑打开。请使用团队可访问的 Dify 域名。不要分享编辑器地址或 API Key。
+4. 同事第一次使用 Watch 时，在自己的网页对话里重新输入 `Follow MRI equipment`。以后回到同一对话检查更新。预览中的订阅不会自动转给同事。
+
+[查看 Dify 发布说明](https://docs.dify.ai/en/cloud/use-dify/publish/README)
 
 ## 如果需要每天检查并投递
 

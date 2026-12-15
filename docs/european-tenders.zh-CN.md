@@ -104,12 +104,12 @@ Watch 只在能确定单个标段和唯一截止日期时比较截止日期。�
 
 这是一次历史回放，实时查询结果取决于当天可查的公告。[上次公告](https://ted.europa.eu/en/notice/-/detail/830516-2026) · [本次公告](https://ted.europa.eu/en/notice/-/detail/846742-2026)
 
-## 第四步　发布成同事可以打开的网页
+## 第四步　发布 Web 应用并分享给团队
 
 1. 在 **预览** 完成一次实时查询。Scout 要能看到买方卡片及 TED 来源，Watch 要能保存关注并在同一会话检查更新。`Show recorded example` 只用于展示历史结果。
 2. 在选定的对话流右上角点 **Publish（发布）**，确认发布当前版本。在 **Access Point（访问入口）** 复制 Web App 链接。两个应用分别发布，各自有独立链接。
-3. 按团队要求限制访问，用同事的账号和网络打开链接测试。自托管地址如果指向 `localhost`，同事无法从另一台电脑打开。请使用团队可访问的 Dify 域名。不要分享编辑器地址或 API Key。
-4. 同事第一次使用 Watch 时，在自己的网页对话里重新输入 `Follow MRI equipment`。以后回到同一对话检查更新。预览中的订阅不会自动转给同事。
+3. 设置好访问权限后，将 Web 应用链接发给团队，请一位团队成员用自己的账号打开链接测试。如果使用自托管 Dify，请分享团队可访问的域名。其他电脑无法通过 `localhost` 访问你的实例。不要分享编辑器地址或 API Key。
+4. 每位团队成员首次使用 Watch 时，都需要在自己的对话中输入 `Follow MRI equipment` 建立订阅。以后回到同一对话检查更新。预览中的订阅不会自动同步给团队成员。
 
 [查看 Dify 发布说明](https://docs.dify.ai/en/cloud/use-dify/publish/README)
 

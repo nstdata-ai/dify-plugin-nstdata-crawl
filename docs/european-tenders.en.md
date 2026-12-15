@@ -108,8 +108,8 @@ The sample is a historical comparison. Live searches depend on the notices avail
 
 1. Run a live check in **Preview**. Look for a buyer card with a TED link in Scout or a saved baseline and a follow-up check in Watch. `Show recorded example` only displays saved results.
 2. Click **Publish** in the selected Chatflow and confirm the current version. Copy the Web App URL from **Access Point**. Publish each app separately for two distinct links.
-3. Restrict access for your team and test the link from a colleague’s network and account. For self-hosted Dify, use a reachable team domain. A `localhost` link points to the recipient’s computer. Keep editor URLs and API keys private.
-4. Each colleague starts Watch with `Follow MRI equipment` in their own web chat and returns to that conversation for subsequent checks. Preview subscriptions do not carry over.
+3. Set access permissions, share the web app link with your team and ask a team member to test it with their own account. For self-hosted Dify, use a domain your team can reach. A `localhost` link points to the recipient’s computer. Keep editor URLs and API keys private.
+4. Each team member starts Watch with `Follow MRI equipment` in their own web chat and returns to that conversation for subsequent checks. Preview subscriptions do not carry over.
 
 [Dify publishing guide](https://docs.dify.ai/en/cloud/use-dify/publish/README)
 

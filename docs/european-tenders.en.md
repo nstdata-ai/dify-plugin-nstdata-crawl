@@ -17,13 +17,19 @@ Install **Nstdata Crawl** and test a scrape first. The plugin supplies the tools
 
 ## 1. Import one file
 
-Save the chosen `.yml` file to your computer. On GitHub, open the file and use **Download raw file**. In Dify **Studio**, open **Create → Import App → From file**. Choose the file and click **Create**. A workspace with an empty Studio may show **Import App** directly. The screenshot shows the Scout file. Use the same dialog for Watch.
+1. Open a template from the table and select **Download raw file** on GitHub to save the `.yml` file.
+2. In Dify **Studio**, select **Create → Import App → From file**. In an empty workspace, you can also select **Import App** directly.
+3. For a Marketplace installation, choose `european-tender-scout.marketplace.en.yml` or `european-tender-watch.marketplace.en.yml`, then click **Create**. Import the files separately if you want both apps.
 
-![Import App dialog with the English Scout file selected](images/quickstart/import-app.png)
+<img src="images/quickstart/import-app.png" width="480" alt="Dify Import App dialog with the Scout Marketplace template selected">
+
+If **Install Integration** appears, check the publisher **nstdata-dev**, plugin **nstdata-crawl** and version **0.3.0**. Confirm the source matches your template and click **Install**. If the canvas still shows **Install** after installation finishes, refresh the page.
 
 ## 2. Verify the tool connection
 
-Open the imported canvas. Select a **Crawl** tool node and check that it uses **nstdata-dev/nstdata-crawl → Scrape webpage**. Select the workspace credential you tested if prompted. The YAML contains no API key. TED’s public search supplies notice metadata, and Nstdata Crawl reads selected notice pages. If TED search fails, check the HTTP status in the run log before treating the result as an empty search.
+The screenshots below show a fresh import before credentials were configured. If you see an orange **Authorization required** label, select that node and open **API Key Authorization Configuration** in the right panel. Follow the [installation guide](install.en.md) to add your workspace’s Crawl API key or select a saved credential. Check each scrape node listed below and confirm the warning has cleared. The templates contain no API keys.
+
+TED’s public search supplies notice records. Nstdata Crawl reads selected notice pages. If TED search fails, check the HTTP status in the run log before treating the result as an empty search.
 
 The canvas labels, commands and report text are in English. For an English end-user interface, also set the published web app’s **display language** to **English**. Official buyer names and linked source notices retain their original spelling.
 
@@ -52,19 +58,43 @@ In **Preview**, send `MRI equipment`, `Fire alarm installation`, or an eight-dig
 
 **Read a Scout card.** Check the buyer, notice number and publication date, then look for a time zone on the deadline. Scout prioritizes single-lot opportunities with a verifiable upcoming deadline. If several lots have different dates or the deadline is ambiguous, open the relevant lot in the source. TED search can find a record even when the page request returns an access notice. If HTML verification fails, look for a linked TED XML excerpt. When only the search record is available, check the original tender terms before relying on the card.
 
-In a local comparison on December 10, 2026, Polish notice `840278-2026` returned HTTP 200 and the same 6,976 characters with rendering off and with a five-second render wait. Both bodies contained the notice number. When a result looks unusual, check the number, buyer and procurement text before acting on the card.
+#### Scout canvas · From buyer search to source notice
+
+[Open the full Scout canvas and zoom in on all 25 nodes](images/quickstart/scout-canvas.png)
+
+[![Full Scout canvas from category input to buyer briefs](images/quickstart/scout-canvas.png)](images/quickstart/scout-canvas.png)
+
+Read from left to right. **Any buyers found?** checks whether the search returned a qualifying buyer. **Crawl the first notice** retrieves the page and **Build the buyer brief** checks the text and prepares the card. If verification fails, **Need the official XML?** routes the request to TED’s XML endpoint. A second buyer goes through the same checks.
+
+![Scout detail showing the buyer check, first scrape and XML decision](images/quickstart/scout-detail.png)
 
 ### Watch · Monitor a category
 
-The first check saves notices from the last seven days. Look for `Baseline saved`. Existing records do not trigger alerts or a scrape of every page. When a later check finds additions or changes, Watch verifies the first notice in the sorted report.
+1. In a new chat, send `Follow MRI equipment` or `Follow CPV 33113000`. Look for `Baseline saved`. Watch records notices from the last seven days without alerting you about existing entries.
+2. Later, send `Check for updates` in the **same conversation**. Watch compares the results with the last successful check. Use `My subscription` to see the category or `Unfollow` to stop tracking it. Open a separate chat for another category.
 
-In a fresh chat, send `Follow MRI equipment` or `Follow CPV 33113000`. The first check creates a baseline. Later, send `Check for updates` in the **same conversation**. The report lists new notices and changes to tracked fields with source links. Use `My subscription` to check the category, `Unfollow` to stop following it, or a separate conversation for another category.
+#### Watch canvas · From a saved baseline to a change report
 
-Watch compares the deadline, title, buyer, official correction and procurement scope on matched records. The report links the current notice and includes the earlier source when a previous version was matched. Read the outcome even if no alerts appeared. `No new notices or changes to tracked fields` means the comparison completed. `Check incomplete` means another check is needed and the last successful baseline was retained.
+[Open the full Watch canvas and zoom in on all 44 nodes](images/quickstart/watch-canvas.png)
+
+[![Full Watch canvas with subscription checks above the buyer search](images/quickstart/watch-canvas.png)](images/quickstart/watch-canvas.png)
+
+Follow the upper branch for subscriptions. **Compare notices with the baseline** compares TED records. When it finds new or changed notices, **Verify the first notice with Crawl** checks the body of just the first notice in the report. Changes appear before new entries. The initial baseline and checks with no changes skip the scrape step.
+
+![Watch detail showing the path to source verification and the path to a saved baseline](images/quickstart/watch-detail.png)
+
+| Report message | What it means |
+| --- | --- |
+| `Changed` | Watch matched an earlier record. Use both source links to check the deadline, title, buyer, correction or procurement scope. |
+| `New` | No saved record matched. A revised notice can appear as new if the buyer name or lot title changed or if a multi-lot project received a new notice number. Check the procedure identifier and lot before following up. |
+| `No new notices or changes to tracked fields` | The comparison completed without finding a new entry or a change to a tracked field. |
+| `Check incomplete` | Watch kept the last successful baseline. Check the reason and try again. |
+
+Watch compares deadlines only when it can identify a single lot and one deadline date. For multiple lots, check each deadline in the original TED notice.
 
 ### Reproduce a real deadline change
 
-In a **separate chat** with Watch, run the following messages one at a time.
+Open a **separate chat** with Watch and send these messages in date order. `Replay` queries historical notices online and can use Crawl credits when it finds changes.
 
 1. `Replay 2026-12-03 33113000` — establishes the historical baseline.
 2. `Replay 2026-12-04 33113000` — in the recorded run, one notice was new and one changed. The Czech hospital’s submission deadline moved from **December 31, 2026** to **January 6, 2027**, both at 10:00 local time. The report links both versions, and Nstdata Crawl verified the revised notice.

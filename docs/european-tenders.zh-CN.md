@@ -17,13 +17,19 @@
 
 ## 第一步　导入一个模板
 
-把选中的 `.yml` 保存到电脑。如果是在 GitHub 查看文件，点 **Download raw file**。在 Dify **Studio（工作室）→ Create（创建）→ Import App（导入应用）→ From file（从文件）** 选择该文件，点击 **Create**。空工作区可能会直接显示 **Import App**。下图选中的是 Scout，导入 Watch 用同一个入口。
+1. 打开上表中的模板，点击 GitHub 文件页的 **Download raw file**，将 `.yml` 保存到电脑。
+2. 在 Dify **Studio（工作室）** 里选择 **Create（创建）→ Import App（导入应用）→ From file（从文件）**。空工作区也可以直接点 **Import App**。
+3. 从官方市场安装插件的用户，选择 `european-tender-scout.marketplace.en.yml` 或 `european-tender-watch.marketplace.en.yml`，点击 **Create**。如果两个都要用，分别导入一次。
 
-![英文导入窗口中选中的 Scout 模板](images/quickstart/import-app.png)
+<img src="images/quickstart/import-app.png" width="480" alt="Dify 导入窗口中选中的 Scout 官方市场版模板">
+
+如果出现 **Install Integration**，请先核对发布者 **nstdata-dev**、插件 **nstdata-crawl** 和版本 **0.3.0**。确认与模板来源一致后点击 **Install**。安装完成后，若节点仍显示 **Install**，刷新画布。
 
 ## 第二步　确认模板使用本工作区的凭据
 
-打开导入后的画布，点一个 **Crawl** 工具节点，核对工具为 **nstdata-dev/nstdata-crawl → Scrape webpage**。如果提示选择凭据，选择安装时已经测试过的那一项。模板中没有 API Key。TED 公共检索提供公告记录，Nstdata Crawl 读取选中的公告正文。如果检索失败，先看 TED 搜索节点返回的 HTTP 状态，再判断是否真的没有公告。
+下方画布截图展示刚导入、尚未配置凭据的工作区。若看到橙色的 **Authorization required**，点击该抓取节点，在右侧打开 **API Key Authorization Configuration**，按[插件安装教程](install.zh-CN.md)配置本工作区的 Crawl API Key。已有凭据时直接选择即可。逐个检查下表中的抓取节点，确认提示已消失。模板不包含密钥。
+
+TED 公共检索提供公告记录，Nstdata Crawl 读取选中的公告正文。如果检索失败，先看 TED 搜索节点返回的 HTTP 状态，再判断是否真的没有公告。
 
 模板里的画布标签、指令和报告说明均为英文。如果发布后对话页的按钮仍显示中文，把该 Web 应用的**界面语言**也设为 **English**。采购单位使用官方名称，原公告链接保留原文。
 
@@ -52,19 +58,43 @@
 
 **读一张 Scout 卡片。** 先看买方、公告编号和发布日期，再看截止时间是否带时区。模板优先选择能确认未来截止时间的单标段项目；遇到多个标段或日期不明确时，打开原公告核对对应标段。TED 检索能找到一条记录，即使正文请求只得到访问提示。HTML 未核验时，先看卡片是否附有已核对编号的 TED XML 摘录。如果只有检索记录，跟进前应打开原公告核对条款。
 
-在 2026 年 12 月 10 日的本地对照中，波兰公告 `840278-2026` 关闭渲染与开启后等待 5 秒，两次均返回 HTTP 200，取得相同的 6,976 个字符，正文中包含该公告编号。遇到结果可疑时，先核对编号、买方和采购内容，再决定这份卡片能否用于跟进。
+#### Scout 画布 · 从买方名单到公告原文
+
+[打开 Scout 完整画布，放大查看 25 个节点](images/quickstart/scout-canvas.png)
+
+[![Scout 完整画布，从左侧品类输入到右侧买方简报](images/quickstart/scout-canvas.png)](images/quickstart/scout-canvas.png)
+
+从左往右看。**Any buyers found?** 判断有没有符合条件的买方。找到后，**Crawl the first notice** 读取第一份公告，**Build the buyer brief** 检查正文并生成卡片。若正文无法核验，**Need the official XML?** 会引导流程读取 TED 官方 XML。第二家买方也走相同的核验步骤。
+
+![Scout 局部，买方筛选、抓取第一份公告和 XML 判断](images/quickstart/scout-detail.png)
 
 ### Watch 品类订阅
 
-首次关注时，Watch 会把最近七天查到的公告存作比较起点。看到 `Baseline saved` 就表示已保存。首次不发送已有公告的提醒，也无需等待 Crawl 抓取每一页。下一次检查发现新增或变更后，才会核验排在第一位的公告正文。
+1. 新开对话输入 `Follow MRI equipment` 或 `Follow CPV 33113000`。看到 `Baseline saved`，表示 Watch 已保存最近七天的检索记录。首次不会把已有公告当作新增推送。
+2. 稍后在**同一对话**输入 `Check for updates`。Watch 会对比上一次成功检查的记录。输入 `My subscription` 可查看当前品类，输入 `Unfollow` 可取消关注。跟踪另一个品类时，请另开对话。
 
-新开对话输入 `Follow MRI equipment` 或 `Follow CPV 33113000`，首次建立基线。之后在**同一对话**输入 `Check for updates`，即可查看新增及已监测字段的变更和原文链接。用 `My subscription` 查看当前品类，用 `Unfollow` 取消关注。关注第二个品类时另开对话。
+#### Watch 画布 · 从上次记录到本次变化
 
-Watch 比较可匹配记录的截止时间、标题、买方、官方更正说明和采购范围。报告提供当前公告链接；匹配到之前版本时也提供旧链接。空结果要看报告措辞：`No new notices or changes to tracked fields` 表示这次比对已完成；`Check incomplete` 表示需要再查，助手保留上一次成功的基线。
+[打开 Watch 完整画布，放大查看 44 个节点](images/quickstart/watch-canvas.png)
+
+[![Watch 完整画布，上方为订阅核对，下方为买方查询](images/quickstart/watch-canvas.png)](images/quickstart/watch-canvas.png)
+
+关注品类时看画布上方。**Compare notices with the baseline** 比较 TED 记录。发现新增或变更时，**Verify the first notice with Crawl** 只核验报告中排在第一位的公告正文，变更项优先。首次建立基线或没有变化时，流程直接返回检查结果，抓取节点不会运行。
+
+![Watch 局部，有变化时核验首份公告，无变化时保存记录并返回结果](images/quickstart/watch-detail.png)
+
+| 报告提示 | 怎么理解 |
+| --- | --- |
+| `Changed` | 匹配到了之前的记录。查看前后两份原文链接，核对截止时间、标题、买方、更正说明或采购范围。 |
+| `New` | 在已保存的记录中没有匹配项。买方名称或标段标题变化、多标段项目更换公告编号时，修订公告也可能显示为新增。跟进前请核对采购程序编号和标段。 |
+| `No new notices or changes to tracked fields` | 本次比对完成，未发现新增或监测字段变化。 |
+| `Check incomplete` | 本次未完成，保留上一次成功的基线。请查看原因后再查。 |
+
+Watch 只在能确定单个标段和唯一截止日期时比较截止日期。多个标段可能各有期限，请打开 TED 原文逐项确认。
 
 ### 亲自复现一次真实延期
 
-在 Watch 里另开一个对话，按顺序逐条输入：
+请在 Watch 里另开一个对话，按日期顺序发送以下指令。`Replay` 需要联网查询历史公告，有变更时可能产生抓取用量。
 
 1. `Replay 2026-12-03 33113000`，建立历史基线。
 2. `Replay 2026-12-04 33113000`。实测返回一条新增、一条变更。捷克医院的投标截止从 **2026 年 12 月 31 日** 延至 **2027 年 1 月 6 日**，均为当地时间 10:00。结果附有前后两份公告链接，Nstdata Crawl 也核验了新版正文。

@@ -2,6 +2,15 @@
 
 在 Dify 的工作流里输入一个公开网址，获得可交给 AI 总结的 Markdown 正文。
 
+## 导入工作流
+
+[下载模板并查看分步教程](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/blob/main/examples/workflows/README.zh-CN.md)。在 Dify 工作室选择「创建 → 导入应用」，导入一个 `.yml` 或 `.ifpkg` 文件，再在工作区配置所需凭据。
+
+- **网页转知识库助手** 从公开文档网址出发，最多读取 3 页。Markdown Exporter 会生成[带来源链接的 Markdown 文件](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/blob/main/examples/results/knowledge-sample.md)，核对后可手动上传到 Dify 知识库。无需配置大模型。
+- **B2B 客户开发助手** 用 DeepSeek 对照你的产品介绍和企业官网的一到两页原文，分析合作机会和不适合联系的理由。证据充分时才起草英文邮件，不会自动发送。[查看调研报告和邮件样例](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/blob/main/examples/results/prospect-brief.md)
+
+## 测试单页抓取
+
 1. 安装插件后，在「集成 → 工具」里找到 nstdata-crawl，填写已有 Crawl 权限的 Nstdata API Key。密钥可在 [Nstdata 控制台](https://app.nstdata.io/) 管理。保存密钥只检查工具列表，不会创建抓取任务。
 2. 打开工作流，在画布上点「＋ → 工具 → nstdata-crawl → 抓取网页」。
 3. 在「网页网址」填入要抓取的地址，或选择上一步输入的网址变量。运行一次会提交一次抓取，使用密钥所属账户的额度。

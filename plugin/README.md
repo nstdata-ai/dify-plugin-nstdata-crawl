@@ -2,6 +2,13 @@
 
 Give **Scrape webpage** a public URL to get its main text as Markdown. It uses the hosted Nstdata Crawl MCP with your own Nstdata account.
 
+## Import a workflow
+
+[Download the templates and follow the setup guide](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/blob/main/examples/workflows/README.md). In Dify Studio, choose **Create → Import App** and select one `.yml` or `.ifpkg` file. Configure the required credentials in your workspace.
+
+- **Website to Knowledge Base** reads up to three pages from a public documentation site. Markdown Exporter creates a [file with source links](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/blob/main/examples/results/knowledge-sample.md). Review it and upload it to Dify Knowledge. No language model is required.
+- **B2B Website Research and Email Drafts** uses DeepSeek to weigh evidence from one or two public company pages against your offer. Check the [research report and draft](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl/blob/main/examples/results/prospect-brief.md) for an example. The workflow can recommend skipping outreach and never sends email.
+
 ## Tools
 
 | Workflow tool | Output |

@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl"><img alt="Install from Dify Marketplace" src="https://img.shields.io/badge/Install%20from%20Dify%20Marketplace-375DFB?style=for-the-badge"></a>
   <a href="docs/install.en.md"><img alt="Quick start" src="https://img.shields.io/badge/Quick%20start-4F46E5?style=for-the-badge"></a>
-  <a href="docs/european-tenders.en.md"><img alt="Tender workflows" src="https://img.shields.io/badge/Tender%20workflows-374151?style=for-the-badge"></a>
+  <a href="examples/workflows/README.md"><img alt="Workflows" src="https://img.shields.io/badge/Workflows-374151?style=for-the-badge"></a>
 </p>
 
 **English** · [简体中文](README.zh-CN.md)
@@ -45,31 +45,16 @@ Bind the `crawl_id` output of **Crawl website** to **Get website crawl results �
 
 Each single-page operation submits one potentially billable scrape. A site crawl may use credits for multiple pages. The plugin follows content references and returns up to 32,000 Unicode characters. It reports truncation and does not automatically resubmit a timed-out scrape. [Privacy and data handling](plugin/PRIVACY.md). [Nstdata Privacy Policy](https://www.nstdata.io/privacy) · [Plugin support](mailto:developer@nstdata.io).
 
-## Try the European tender workflows
+## Import a Dify workflow
 
-**[Illustrated guide · Import a template, verify a result and share the web app](docs/european-tenders.en.md)**
+[Setup guide and downloads](examples/workflows/README.md) · [中文教程](examples/workflows/README.zh-CN.md)
 
-TED supplies European procurement records. Nstdata Crawl checks the source notices. Each template is a standalone Chatflow with no language model to configure.
-
-| Question | Download the Dify template | First run |
+| Question | Workflow | First run |
 | --- | --- | --- |
-| Which buyers should I follow up with? | [Scout](examples/workflows/european-tender-scout.marketplace.en.yml) | Send `MRI equipment`. TED finds recent notices and Crawl reads notices from up to two different buyers. Each card gives the buyer, deadline, source link and whether the notice body was verified. |
-| What changed in a category I already follow? | [Watch](examples/workflows/european-tender-watch.marketplace.en.yml) | Send `Follow MRI equipment` to save a baseline. Later send `Check for updates` in the same chat. A changed notice links the previous and current versions. |
+| Can readers trace each knowledge base answer to its source? | [Website to Knowledge Base](examples/workflows/website-to-knowledge-base.marketplace.en.yml) | Collect up to three pages and download Markdown with a source URL per section. Review the [sample file](examples/results/knowledge-sample.md) before uploading to Knowledge. |
+| Is this company worth contacting? | [B2B Website Research and Email Drafts](examples/workflows/b2b-prospect-research.marketplace.en.yml) | DeepSeek weighs a potential fit against contrary evidence. It holds the draft when evidence is weak. [See a research excerpt and email](examples/results/prospect-brief.md). |
 
-The table links to templates for Marketplace 0.3.0. On GitHub, select **Download raw file**. In **Studio → Import App → From file**, select the `.yml`, confirm the workspace credential and try the prompt in **Preview**. Watch checks on demand. Daily delivery requires a scheduler. The guide above also links to templates for GitHub installations.
-
-<details>
-<summary>View the Watch report with both tender deadlines</summary>
-
-In the recorded example, a Czech hospital moved its submission deadline from **December 31, 2026** to **January 6, 2027**. The import guide includes two replay commands to reproduce the comparison and inspect both sources.
-
-<img src="docs/images/quickstart/watch-result.png" alt="Dify Watch run showing one new notice and one deadline change, with links to the TED notices" width="700">
-
-</details>
-
-![European Tender Scout workflow](docs/images/en/05-europe-flow.png)
-
-[Recorded MRI example](examples/results/mri-equipment.en.md) · [Recorded fire alarm example](examples/results/fire-alarm-installation.en.md)
+Both templates use Nstdata Crawl from Dify Marketplace. Install Markdown Exporter for the first workflow or the DeepSeek provider with a model key for the second. Choose either the `.yml` or the `.ifpkg` file in Dify Studio. Uploading a document and sending a message remain manual steps.
 
 ## Develop and package
 

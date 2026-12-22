@@ -2,7 +2,7 @@
 
 English · [Chinese](install.zh-CN.md)
 
-Install the plugin from Dify Marketplace, connect your Nstdata Crawl API key, then run one scrape. You can do all three in your workspace before importing a tender workflow. You’ll need workspace permission to install plugins and an Nstdata account with Crawl access.
+Install the plugin from Dify Marketplace, connect your Nstdata Crawl API key, then run one scrape. You can do all three in your workspace before importing a workflow. You’ll need workspace permission to install plugins and an Nstdata account with Crawl access.
 
 ## 1. Find the plugin in Marketplace
 
@@ -16,7 +16,7 @@ Click **Install** and confirm the target workspace. If an older version is insta
 
 Open **Integrations → Tools → Tool Plugin → nstdata-crawl** and check for five tools.
 
-- **Single pages** — Scrape webpage, Webpage to knowledge document, and Extract product quote. Scout and Watch both use Scrape webpage.
+- **Single pages** — Scrape webpage, Webpage to knowledge document, and Extract product quote. The B2B workflow uses Scrape webpage.
 - **Multiple pages** — Start a job with Crawl website and use Get website crawl results to read its status and pages.
 
 ![Install button in Marketplace](images/quickstart/market-install-action.png)
@@ -38,7 +38,7 @@ Open **API Key Authorization Configuration** on the installed plugin. Give the c
 
 **Test a dynamic page (0.3.0).** Select the same **Scrape webpage** node on the canvas and change the URL to `https://quotes.toscrape.com/js/`. In that node’s settings, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. Run again and look for a quotation and its author in the mapped `markdown` output. The setting applies to this node.
 
-The plugin is ready to use in your own workflows. To try the European tender examples, continue to the [separate workflow import guide](european-tenders.en.md).
+After the test, [import Website to Knowledge Base or B2B Website Research and Email Drafts](../examples/workflows/README.md). Import the app separately and configure the exporter or model required by your workflow.
 
 ## Alternative installation methods
 

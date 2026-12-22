@@ -1,0 +1,1564 @@
+version: 0.7.0
+kind: app
+app:
+  name: Website to Knowledge Base
+  mode: workflow
+  description: Turn a public documentation URL into a source-linked Markdown file for Dify Knowledge. Up to three
+    pages per new crawl. Reuse the crawl ID to finish a pending job without resubmitting it.
+  icon_type: emoji
+  icon: 📚
+  icon_background: '#E3F3FF'
+  use_icon_as_answer_icon: false
+dependencies:
+- type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.3.0@96ebe89826e1c2c48bb847b8f97d50e0a2ba83f63e12327f62edf3a47e9e5b3d
+    version: 0.3.0
+- type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: bowenliang123/md_exporter:4.0.0@eff5440a18b9fa10d7fe3f0a1b5a2ef1bf78ab8a19dd92e273daf7a346553106
+    version: 4.0.0
+workflow:
+  features:
+    file_upload:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    retriever_resource:
+      enabled: false
+  environment_variables: []
+  conversation_variables: []
+  graph:
+    nodes:
+    - id: start
+      data:
+        type: start
+        title: Choose a documentation site
+        desc: Only use public documentation. A new request can use up to three page credits.
+        selected: false
+        variables:
+        - variable: source_url
+          label: Public documentation URL
+          type: text-input
+          max_length: 1024
+          required: true
+          default: https://docs.nstdata.io/docs/crawl/workflow
+          options: []
+          placeholder: https://docs.nstdata.io/docs/crawl/workflow
+        - variable: render_js
+          label: Render JavaScript (dynamic pages only)
+          type: checkbox
+          required: false
+          default: false
+          options: []
+        - variable: resume_id
+          label: Resume ID (optional, skips the new crawl)
+          type: text-input
+          max_length: 100
+          required: false
+          default: ''
+          options: []
+      type: custom
+      width: 244
+      height: 320
+      position:
+        x: 0
+        y: 0
+      positionAbsolute:
+        x: 0
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: inputs
+      data:
+        type: code
+        title: Validate public URL and resume ID
+        desc: ''
+        selected: false
+        code_language: python3
+        code: |
+          import re
+          from urllib.parse import urlsplit, urlunsplit
+
+          def main(source, previous):
+              link = (source or '').strip()
+              job = (previous or '').strip()
+              error = 'Use a public HTTPS documentation URL with no credentials, port or query string.'
+              clean = ''
+              try:
+                  p = urlsplit(link)
+                  host = p.hostname or ''
+                  if (p.scheme == 'https' and p.netloc.lower() == host and len(link) <= 1024
+                          and not p.query and not re.search(r'[\s\\<>\x00-\x1f]', link)
+                          and re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}',host)
+                          and host.split('.')[-1] not in ('local','internal','localhost','test','invalid','home','lan','arpa','onion')):
+                      clean = urlunsplit(('https',host,p.path or '/', '', ''))
+                      error = ''
+              except ValueError:
+                  pass
+              if job and not re.fullmatch(r'[A-Za-z0-9_-]{16,100}',job):
+                  error = 'Use the complete crawl ID from this workflow or clear the Resume ID field for a new crawl.'
+              return dict(url=clean, job=job, issue=error, status='invalid_input', unknown='submission_unknown',
+                          warning='No crawl ID was returned. Check Crawl task history before starting another paid request.')
+        variables:
+        - variable: source
+          value_selector:
+          - start
+          - source_url
+        - variable: previous
+          value_selector:
+          - start
+          - resume_id
+        outputs:
+          url:
+            type: string
+            children: null
+          job:
+            type: string
+            children: null
+          issue:
+            type: string
+            children: null
+          status:
+            type: string
+            children: null
+          unknown:
+            type: string
+            children: null
+          warning:
+            type: string
+            children: null
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 322
+        y: 0
+      positionAbsolute:
+        x: 322
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: bad
+      data:
+        type: if-else
+        title: Invalid input?
+        desc: ''
+        selected: false
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: bad-check
+            varType: string
+            variable_selector:
+            - inputs
+            - issue
+            comparison_operator: not empty
+            value: ''
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 644
+        y: 0
+      positionAbsolute:
+        x: 644
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: fix
+      data:
+        type: end
+        title: Check the input
+        desc: ''
+        selected: false
+        outputs:
+        - variable: status
+          value_selector:
+          - inputs
+          - status
+          value_type: string
+        - variable: report
+          value_selector:
+          - inputs
+          - issue
+          value_type: string
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 966
+        y: -230
+      positionAbsolute:
+        x: 966
+        y: -230
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: existing
+      data:
+        type: if-else
+        title: Reuse an existing ID?
+        desc: ''
+        selected: false
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: existing-check
+            varType: string
+            variable_selector:
+            - inputs
+            - job
+            comparison_operator: not empty
+            value: ''
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 966
+        y: 0
+      positionAbsolute:
+        x: 966
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: crawl
+      data:
+        type: tool
+        title: Discover up to three pages
+        desc: One level of internal links. JS off by default.
+        selected: false
+        tool_node_version: '2'
+        provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
+        provider_name: nstdata-dev/nstdata-crawl/nstdata-crawl
+        provider_type: builtin
+        provider_show_name: nstdata-crawl
+        plugin_id: nstdata-dev/nstdata-crawl
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.3.0@96ebe89826e1c2c48bb847b8f97d50e0a2ba83f63e12327f62edf3a47e9e5b3d
+        is_team_authorization: true
+        tool_name: site_crawl
+        tool_label: Crawl website
+        tool_description: Start one bounded site crawl and return its ID for Get website crawl results. Each page
+          may use credits.
+        paramSchemas:
+        - name: url
+          type: string
+          required: true
+          form: llm
+          label:
+            en_US: Webpage URL
+            zh_Hans: 网页网址
+          human_description:
+            en_US: A public webpage, such as https://example.com/.
+            zh_Hans: 输入公开网页的网址，例如 https://example.com/。
+          llm_description: A single absolute public HTTP or HTTPS URL without embedded credentials.
+        - name: max_pages
+          type: number
+          form: form
+          label:
+            en_US: Maximum pages
+            zh_Hans: 最大页数
+          human_description:
+            en_US: Maximum pages including the seed.
+            zh_Hans: 包含起始页。
+          llm_description: Maximum pages including the seed.
+          default: 3
+          min: 1
+          max: 10
+          precision: 0
+        - name: max_depth
+          type: number
+          form: form
+          label:
+            en_US: Maximum depth
+            zh_Hans: 最大深度
+          human_description:
+            en_US: Link discovery depth.
+            zh_Hans: 站内链接发现深度。
+          llm_description: Link discovery depth.
+          default: 1
+          min: 0
+          max: 10
+          precision: 0
+        - name: js_render
+          type: boolean
+          form: form
+          label:
+            en_US: Render JavaScript
+            zh_Hans: JS 渲染
+          human_description:
+            en_US: Wait for JavaScript before extracting content.
+            zh_Hans: 提取前等待动态内容加载。
+          llm_description: Wait for JavaScript before extracting content.
+          default: false
+        - name: wait_ms
+          type: number
+          form: form
+          label:
+            en_US: JS wait (ms)
+            zh_Hans: 渲染等待（毫秒）
+          human_description:
+            en_US: Used only when JS rendering is enabled.
+            zh_Hans: 仅在启用 JS 渲染时生效。
+          llm_description: Used only when JS rendering is enabled.
+          default: 5000
+          min: 1000
+          max: 30000
+          precision: 0
+          show_on:
+          - variable: js_render
+            value: 'true'
+        params:
+          url: ''
+        tool_configurations:
+          js_render:
+            type: variable
+            value:
+            - start
+            - render_js
+          max_pages:
+            type: constant
+            value: 3
+          max_depth:
+            type: constant
+            value: 1
+        tool_parameters:
+          url:
+            type: mixed
+            value: '{{#inputs.url#}}'
+        error_strategy: default-value
+        default_value:
+        - key: crawl_id
+          type: string
+          value: ''
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 1288
+        y: 230
+      positionAbsolute:
+        x: 1288
+        y: 230
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: continuejob
+      data:
+        type: code
+        title: Use the supplied ID
+        desc: ''
+        selected: false
+        code_language: python3
+        code: |
+          def main(job):
+              return {'job': job}
+        variables:
+        - variable: job
+          value_selector:
+          - inputs
+          - job
+        outputs:
+          job:
+            type: string
+            children: null
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 1288
+        y: 0
+      positionAbsolute:
+        x: 1288
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: ticket
+      data:
+        type: variable-aggregator
+        title: Keep a single crawl ID
+        desc: ''
+        selected: false
+        output_type: string
+        variables:
+        - - crawl
+          - crawl_id
+        - - continuejob
+          - job
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 1610
+        y: 0
+      positionAbsolute:
+        x: 1610
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: known
+      data:
+        type: if-else
+        title: Task ID received?
+        desc: ''
+        selected: false
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: known-check
+            varType: string
+            variable_selector:
+            - ticket
+            - output
+            comparison_operator: not empty
+            value: ''
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 1932
+        y: 0
+      positionAbsolute:
+        x: 1932
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: unclear
+      data:
+        type: end
+        title: Check the Crawl dashboard
+        desc: ''
+        selected: false
+        outputs:
+        - variable: status
+          value_selector:
+          - inputs
+          - unknown
+          value_type: string
+        - variable: report
+          value_selector:
+          - inputs
+          - warning
+          value_type: string
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 2254
+        y: 356
+      positionAbsolute:
+        x: 2254
+        y: 356
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: collect
+      data:
+        type: loop
+        title: Read batches until complete
+        desc: Check one job. If the plugin cannot retrieve a page result, re-read its batch once without creating
+          another crawl.
+        selected: false
+        width: 1370
+        height: 336
+        loop_count: 11
+        logical_operator: and
+        start_node_id: collectstart
+        loop_variables:
+        - id: lv-packet
+          label: packet
+          value: '[]'
+          var_type: string
+          value_type: constant
+        - id: lv-token
+          label: token
+          value: ''
+          var_type: string
+          value_type: constant
+        - id: lv-stage
+          label: stage
+          value: start
+          var_type: string
+          value_type: constant
+        - id: lv-stop
+          label: stop
+          value: ''
+          var_type: string
+          value_type: constant
+        break_conditions:
+        - id: stop-when-done
+          varType: string
+          variable_selector:
+          - collect
+          - stop
+          comparison_operator: not empty
+          value: ''
+      type: custom
+      width: 1370
+      height: 336
+      position:
+        x: 2254
+        y: -82
+      positionAbsolute:
+        x: 2254
+        y: -82
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 1
+    - id: collectstart
+      data:
+        type: loop-start
+        title: ''
+        desc: ''
+        selected: false
+        isInLoop: true
+        loop_id: collect
+        isInIteration: false
+      type: custom-loop-start
+      width: 44
+      height: 48
+      position:
+        x: 52
+        y: 102
+      positionAbsolute:
+        x: 2306
+        y: 20
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 1002
+      selectable: false
+      draggable: false
+      parentId: collect
+    - id: pause
+      data:
+        type: code
+        title: Pace status checks and batch reads
+        desc: ''
+        selected: false
+        code_language: python3
+        code: |
+          import time
+
+          def main(job, cursor, state):
+              if state=='reread':
+                  time.sleep(2.0)
+              elif not cursor and state != 'resume':
+                  time.sleep(3.0 if state in ('start','busy') else 4.0)
+              return {'job':job, 'cursor':cursor or ''}
+        variables:
+        - variable: job
+          value_selector:
+          - ticket
+          - output
+        - variable: cursor
+          value_selector:
+          - collect
+          - token
+        - variable: state
+          value_selector:
+          - collect
+          - stage
+        outputs:
+          job:
+            type: string
+            children: null
+          cursor:
+            type: string
+            children: null
+        isInLoop: true
+        loop_id: collect
+        isInIteration: false
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 165
+        y: 102
+      positionAbsolute:
+        x: 2419
+        y: 20
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 1002
+      parentId: collect
+    - id: batch
+      data:
+        type: tool
+        title: Read up to two pages
+        desc: Read this task only. If the lookup fails, retry it once without submitting another crawl.
+        selected: false
+        tool_node_version: '2'
+        provider_id: nstdata-dev/nstdata-crawl/nstdata-crawl
+        provider_name: nstdata-dev/nstdata-crawl/nstdata-crawl
+        provider_type: builtin
+        provider_show_name: nstdata-crawl
+        plugin_id: nstdata-dev/nstdata-crawl
+        plugin_unique_identifier: nstdata-dev/nstdata-crawl:0.3.0@96ebe89826e1c2c48bb847b8f97d50e0a2ba83f63e12327f62edf3a47e9e5b3d
+        is_team_authorization: true
+        tool_name: site_results
+        tool_label: Get website crawl results
+        tool_description: Check the same crawl ID until completed. Read two pages per batch and pass next_cursor
+          as after_cursor to continue.
+        paramSchemas:
+        - name: crawl_id
+          type: string
+          form: llm
+          label:
+            en_US: Crawl ID
+            zh_Hans: 站点任务 ID
+          human_description:
+            en_US: ID from Crawl website.
+            zh_Hans: 使用多页抓取网站返回的 ID。
+          llm_description: ID from Crawl website.
+          required: true
+        - name: after_cursor
+          type: string
+          form: llm
+          label:
+            en_US: After cursor
+            zh_Hans: 下一批游标
+          human_description:
+            en_US: Use next_cursor from the preceding batch.
+            zh_Hans: 首次留空，之后传入上一批的下一游标。
+          llm_description: Use next_cursor from the preceding batch.
+        params:
+          crawl_id: ''
+          after_cursor: ''
+        tool_configurations: {}
+        tool_parameters:
+          crawl_id:
+            type: mixed
+            value: '{{#pause.job#}}'
+          after_cursor:
+            type: mixed
+            value: '{{#pause.cursor#}}'
+        error_strategy: default-value
+        default_value:
+        - key: status
+          type: string
+          value: lookup_failed
+        - key: pages
+          type: array[object]
+          value: '[]'
+        - key: next_cursor
+          type: string
+          value: ''
+        isInLoop: true
+        loop_id: collect
+        isInIteration: false
+        retry_config:
+          retry_enabled: true
+          max_retries: 1
+          retry_interval: 2000
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 470
+        y: 102
+      positionAbsolute:
+        x: 2724
+        y: 20
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 1002
+      parentId: collect
+    - id: merge
+      data:
+        type: code
+        title: Check status and append pages
+        desc: ''
+        selected: false
+        code_language: python3
+        code: |
+          import json
+
+          def main(state, pages, cursor, previous, packet, before):
+              def step(stage, msg, data=packet, token=''):
+                  return dict(stage=stage, stop=msg, packet=data, token=token or '')
+              status = str(state or '').strip().lower()
+              if status in ('failed','canceled','cancelled','error','expired'):
+                  return step('failed','The original crawl ended with status '+status+'. Check the job before starting another.')
+              if status in ('lookup_failed',''):
+                  return step('unavailable','Unable to read the task. Check its ID in the Crawl dashboard. If it failed, review the error before submitting a new crawl. If it is running or completed, keep the original URL and enter this ID in Resume ID. No file was exported.')
+              if status != 'completed':
+                  return step('reread' if before=='reread' else ('busy' if before in ('start','resume') else 'waiting'),'',token=previous)
+              if not isinstance(pages,list) or (cursor and cursor==previous):
+                  return step('unavailable','Batch data was incomplete. Resume this ID later. No file was exported.')
+              # Read the same batch once more if fetching a reference failed.
+              # Do not advance the cursor, append the partial batch, or submit a crawl.
+              read_error = any(isinstance(p,dict) and p.get('status')=='completed'
+                               and p.get('success') is not False and not p.get('errorCode')
+                               and p.get('error') and not p.get('markdown') for p in pages)
+              if read_error and before != 'reread':
+                  return step('reread','',token=previous)
+              records = json.loads(packet or '[]')
+              for p in pages:
+                  if isinstance(p,dict):
+                      records.append({k:p.get(k) for k in ('url','status','success','truncated','markdown','errorCode','error')})
+              if len(records)>3 or (len(records)==3 and cursor):
+                  return step('unsupported','Use a task from this three-page workflow. Larger jobs are outside its scope.')
+              text = json.dumps(records,ensure_ascii=False,separators=(',',':'))
+              if len(text)>79000:
+                  return step('limit','The combined text is too large. Choose a smaller documentation section.')
+              if cursor:
+                  return step('more','',text,cursor)
+              return step('complete','finished',text)
+        variables:
+        - variable: state
+          value_selector:
+          - batch
+          - status
+        - variable: pages
+          value_selector:
+          - batch
+          - pages
+        - variable: cursor
+          value_selector:
+          - batch
+          - next_cursor
+        - variable: previous
+          value_selector:
+          - collect
+          - token
+        - variable: packet
+          value_selector:
+          - collect
+          - packet
+        - variable: before
+          value_selector:
+          - collect
+          - stage
+        outputs:
+          stage:
+            type: string
+            children: null
+          stop:
+            type: string
+            children: null
+          packet:
+            type: string
+            children: null
+          token:
+            type: string
+            children: null
+        isInLoop: true
+        loop_id: collect
+        isInIteration: false
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 775
+        y: 102
+      positionAbsolute:
+        x: 3029
+        y: 20
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 1002
+      parentId: collect
+    - id: remember
+      data:
+        type: assigner
+        title: Save cursor and progress
+        desc: ''
+        selected: false
+        version: '2'
+        items:
+        - input_type: variable
+          operation: over-write
+          value:
+          - merge
+          - packet
+          variable_selector:
+          - collect
+          - packet
+          write_mode: over-write
+        - input_type: variable
+          operation: over-write
+          value:
+          - merge
+          - token
+          variable_selector:
+          - collect
+          - token
+          write_mode: over-write
+        - input_type: variable
+          operation: over-write
+          value:
+          - merge
+          - stage
+          variable_selector:
+          - collect
+          - stage
+          write_mode: over-write
+        - input_type: variable
+          operation: over-write
+          value:
+          - merge
+          - stop
+          variable_selector:
+          - collect
+          - stop
+          write_mode: over-write
+        isInLoop: true
+        loop_id: collect
+        isInIteration: false
+      type: custom
+      width: 244
+      height: 165
+      position:
+        x: 1075
+        y: 102
+      positionAbsolute:
+        x: 3329
+        y: 20
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 1002
+      parentId: collect
+    - id: prepare
+      data:
+        type: code
+        title: Clean, deduplicate and cite sections
+        desc: Skip access prompts and incomplete pages. Keep useful short instructions with source links.
+        selected: false
+        code_language: python3
+        code: |
+          import re
+
+          def content_issue(text):
+              # Match the title and opening text, not a stray "cookie" in a guide.
+              t = (text or '').strip()
+              if not t:
+                  return 'empty response'
+              first = re.sub(r'(?m)^\s*(?:#{1,6}|>)[ \t]*','',t[:1400]).strip().lower().replace('’',"'")
+              first = first.replace('**','')
+              line=first.splitlines()[0].strip(" .!:…")
+              opening=' '.join(first.split())[:540]
+              problem='verification or access prompt'
+              if re.match(r"^(?:just a moment(?:[. !…]|$)|checking (?:if |your )?(?:the )?browser|making sure you.re not a bot|(?:please )?(?:verify|confirm) (?:that )?you(?: are|'re) (?:a )?human|let.s (?:verify|confirm) (?:that )?you(?: are|'re) (?:a )?human|human verification\b|are you (?:a )?(?:human|robot)\b|attention required[! |]|captcha challenge|人机验证|安全验证|请完成验证|请验证您是)",opening):
+                  return problem
+              if re.match(r'^(?:access denied|403 forbidden|404 not found|page not found|request blocked|unauthorized request|service unavailable|too many requests|enable javascript to (?:continue|run)|please enable (?:javascript|cookies)\b)',opening):
+                  return problem
+              if line in ('cookies required','cookies are required','captcha','enable cookies','javascript required','security check','one more step','please wait','please wait a moment','javascript is disabled','authentication required','enable javascript and cookies'):
+                  return problem
+              if re.search(r"(?:verify|confirm|prove) (?:that )?you(?: are|'re) (?:a )?(?:human|real person|not a (?:bot|robot))\b|complete (?:the|a) (?:captcha|security check)|(?:enable|allow) (?:javascript and )?cookies (?:in your browser |in order )?to (?:continue|use this|proceed|access)|check (?:your )?browser before accessing",opening[:320]):
+                  return problem
+              return ''
+
+          import json
+          from urllib.parse import urlsplit, urljoin
+
+          def sections(text, source):
+              title = ''
+              headings = []
+              lines, blocks = [], []
+              fence = ''
+              text = re.sub(r'(?m)^\*\*(?:On this page|本页内容)\*\*\s+(?:[^\n]{1,128}\n[ \t]*\n?){0,3}(?:On this page|本页内容)\s*(?=## )','',text)
+
+              def emit():
+                  body = '\n'.join(lines).strip()
+                  if body:
+                      caption = ' / '.join(([title] if title else []) + headings) or urlsplit(source).hostname
+                      blocks.append((caption, body))
+                  lines.clear()
+
+              for line in text.replace('\r\n','\n').replace('\r','\n').split('\n'):
+                  stripped = line.strip()
+                  if fence:
+                      lines.append(line)
+                      if re.fullmatch(re.escape(fence[0])+'{'+str(len(fence))+',}',stripped):
+                          fence = ''
+                      continue
+                  start = re.match(r'^ {0,3}(`{3,}|~{3,})',line)
+                  if start:
+                      fence = start[1]
+                      lines.append(line)
+                      continue
+                  head = re.match(r'^ {0,3}(#{1,6})[ \t]+(.+)',line)
+                  if head:
+                      emit()
+                      depth = len(head[1])
+                      value = re.sub(r'\s*\[(?:#|¶|🔗)\]\([^)]+\)\s*$','',head[2]).strip()
+                      if depth == 1 and not title:
+                          title = value
+                      else:
+                          headings = headings[:max(0,depth-2)] + [value]
+                      continue
+                  if (stripped in ('---','***','___','On this page','本页内容')
+                          or re.match(r'^\[(?:skip to (?:main )?content|back to top|跳到正文|返回顶部)\]',stripped,re.I)
+                          or '/cdn-cgi/l/email-protection' in stripped):
+                      continue
+                  if not stripped:
+                      if lines and lines[-1]:lines.append('')
+                      continue
+                  line=re.sub(r'!\[([^\]]*)\]\([^)]+\)',r'\1',line)
+                  line=re.sub(r'\]\(((?:javascript|data|file):[^)]*)\)',']',line,flags=re.I)
+                  line=re.sub(r'\]\((/[^)\s]*|\.?\./[^)\s]+|#[^)\s]+)\)',lambda m:']('+urljoin(source,m[1])+')',line)
+                  line=re.sub(r'\)\[',')\n\n[',line)
+                  line=re.sub(r'\[\*\*(.+?)\*\*(?=\S)',r'[\1 — ',line)
+                  if stripped==title or (headings and stripped==headings[-1]):
+                      continue
+                  lines.append(line)
+              if fence:
+                  return title, []
+              emit()
+              return title or urlsplit(source).path.rstrip('/').split('/')[-1] or urlsplit(source).hostname, blocks
+
+
+          def field_notes(blocks,ref):
+              # Derive a small field index from verbatim lines, never from invented definitions.
+              candidates = {}
+              for label, text in blocks:
+                  in_fence=False
+                  for row in text.splitlines():
+                      line=row.strip()
+                      if line.startswith(('```','~~~')):
+                          in_fence=not in_fence
+                          continue
+                      if not line or len(line)>235 or 'http' in line.lower() or re.search(r'(?i)(secret|password|api[_-]?key|access[_-]?token|private[_-]?key)',line):
+                          continue
+                      names=re.findall(r'(?<![\w/])([a-z][a-z0-9]+(?:[A-Z][A-Za-z0-9]+|_[a-z0-9_]+))(?!\w)',line,re.ASCII)
+                      for name in names:
+                          if len(name)>36 or len(name)<5:
+                              continue
+                          if in_fence and not re.match(r'^["\x27]?'+re.escape(name)+r'["\x27]?\s*:',line):
+                              continue
+                          if not in_fence and len(names)>2:
+                              continue
+                          value=line.lstrip('-* ').strip()
+                          if value.strip('`')==name:
+                              continue
+                          score=(0 if in_fence else 3)+(1 if len(names)==1 else 0)
+                          if name not in candidates or candidates[name][0]<score:
+                              candidates[name]=(score,label.split(' / ')[-1],value,in_fence)
+              notes=[]
+              for name in sorted(candidates,key=lambda k:(-candidates[k][0],k))[:20]:
+                  score,tag,line,example=candidates[name]
+                  if example:
+                      snippet='Example excerpt\n\n```\n'+line+'\n```'
+                  else:
+                      snippet='> '+line
+                  notes.append('## `'+name+'` · '+tag[:68]+'\n\nSource: '+ref+'\n\n'+snippet)
+              return notes
+
+          def main(stage,stop,packet,url):
+              host=urlsplit(url).hostname
+              def result(status,summary,md=''):
+                  return dict(markdown=md, name='knowledge-'+host.replace('.','-')[:56], status=status,report=summary)
+              if stage!='complete':
+                  if stop:
+                      return result(stage,stop)
+                  return result('pending','The workflow has not finished reading all pages. Keep this URL and enter the crawl ID below in Resume ID. This checks the existing job without a new crawl.')
+              records=json.loads(packet)
+              if not records:
+                  return result('no_content','The crawl ended without pages. Check the original task and source URL.')
+              if not any(str(r.get("url") or "").split("#")[0].rstrip("/") == url.rstrip("/") for r in records):
+                  return result('source_mismatch','The task does not contain the supplied starting URL. Verify the source and its Resume ID.')
+              records.sort(key=lambda r:(str(r.get('url') or '').split('#')[0].rstrip('/')!=url.rstrip('/'),str(r.get('url') or '')))
+              notes, parts, known, used = [], [], set(), set()
+              kept, duplicates = 0, 0
+              index=[]
+              for page in records:
+                  ref = str(page.get('url') or '').split('#')[0]
+                  body = (page.get('markdown') or '').strip()
+                  problem=''
+                  try:
+                      loc=urlsplit(ref)
+                      allowed=loc.scheme=='https' and loc.netloc.lower()==host and not loc.query and not re.search(r'[\s\\<>]',ref)
+                  except ValueError:
+                      allowed=False
+                  if not allowed:
+                      notes.append('Skipped a page outside the public HTTPS source host or with a query string.')
+                      continue
+                  if page.get('status')!='completed' or page.get('success') is False or page.get('error') or page.get('errorCode'):
+                      problem='page read failed'
+                      if page.get('error') and page.get('status')=='completed' and page.get('success') is not False:
+                          problem='could not read the page result. Use Resume ID to check this task again'
+                  elif page.get('truncated') is not False:
+                      problem='truncated or incomplete result'
+                  else:
+                      problem=content_issue(body)
+                  if problem:
+                      if ref.rstrip('/')==url.rstrip('/') and problem.startswith('could not read the page result'):
+                          return result('unavailable','The starting page result could not be read. Keep this URL and paste the crawl ID into Resume ID to check again without a new crawl. No file was exported.')
+                      notes.append('Skipped '+ref+' ('+problem+').')
+                      continue
+                  title, blocks=sections(body,ref)
+                  digest=' '.join(' '.join(b.split()) for _,b in blocks)
+                  # A short guide with a heading and a substantive sentence can be useful.
+                  if len(digest)<110 and not (
+                          re.search(r'(?m)^#{1,4}\s+\S',body)
+                          and (len(re.findall(r'\b[a-zA-Z]{2,}\b',digest))>=10 or len(re.findall(r'[一-龥]',digest))>=28)
+                          and re.search(r'[.!?。！？]',digest)
+                          and len(re.findall(r'\]\(',digest))<=1):
+                      notes.append('Skipped '+ref+' (too little readable body text or an incomplete code block).')
+                      continue
+                  if ref in used or digest in known:
+                      notes.append('Duplicate removed — '+ref)
+                      duplicates+=1
+                      continue
+                  known.add(digest)
+                  used.add(ref)
+                  kept+=1
+                  for label,chunk in blocks:
+                      parts.append(('# ' if label==title else '## ')+label+'\n\nSource: '+ref+'\n\n'+chunk)
+                  index.extend(field_notes(blocks,ref))
+                  notes.append(str(len(blocks))+' sections · '+title[:96]+' — '+ref)
+              if not parts:
+                  return result('no_content','Nothing was exported. Review the source or try JS for a dynamic site.\n\n'+'\n\n'.join(notes))
+              blocks_out=parts+index
+              if sum(map(len,blocks_out))+7*len(blocks_out)>76000:
+                  blocks_out=parts
+                  index=[]
+              md='\n\n---\n\n'.join(blocks_out)+'\n'
+              if len(md)>76000:
+                  return result('limit','The compiled document is too large. Choose a smaller documentation section.')
+              summary=str(kept)+' of '+str(len(records))+' pages included · '+str(len(parts))+' sections · '+str(len(index))+' field references.\n\n'+'\n\n'.join(notes)
+              summary+='\n\nReview the Markdown file, then upload it in Dify Knowledge. For section boundaries use a line containing three hyphens as the delimiter. The workflow does not write to your knowledge base.'
+              return result('ready' if kept+duplicates==len(records) else 'partial',summary,md)
+        variables:
+        - variable: stage
+          value_selector:
+          - collect
+          - stage
+        - variable: stop
+          value_selector:
+          - collect
+          - stop
+        - variable: packet
+          value_selector:
+          - collect
+          - packet
+        - variable: url
+          value_selector:
+          - inputs
+          - url
+        outputs:
+          markdown:
+            type: string
+            children: null
+          name:
+            type: string
+            children: null
+          status:
+            type: string
+            children: null
+          report:
+            type: string
+            children: null
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 3719
+        y: 0
+      positionAbsolute:
+        x: 3719
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: usable
+      data:
+        type: if-else
+        title: Verified text available?
+        desc: ''
+        selected: false
+        cases:
+        - id: 'true'
+          case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: usable-check
+            varType: string
+            variable_selector:
+            - prepare
+            - markdown
+            comparison_operator: not empty
+            value: ''
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 4041
+        y: 0
+      positionAbsolute:
+        x: 4041
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: save
+      data:
+        type: tool
+        title: Save a Markdown file
+        desc: Package the source-linked sections as a .md file.
+        selected: false
+        tool_node_version: '2'
+        provider_id: bowenliang123/md_exporter/md_exporter
+        provider_name: bowenliang123/md_exporter/md_exporter
+        provider_type: builtin
+        provider_show_name: Markdown Exporter
+        plugin_id: bowenliang123/md_exporter
+        plugin_unique_identifier: bowenliang123/md_exporter:4.0.0@eff5440a18b9fa10d7fe3f0a1b5a2ef1bf78ab8a19dd92e273daf7a346553106
+        is_team_authorization: true
+        tool_name: md_to_md
+        tool_label: Markdown ⮕ MD
+        tool_description: Generate .md file from Markdown text
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Markdown text
+            zh_Hans: Markdown格式文本
+          label:
+            en_US: Markdown text
+            zh_Hans: Markdown格式文本
+          llm_description: ''
+          max: null
+          min: null
+          name: md_text
+          options: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Optional custom output file name, and the filename suffix is not required.
+            zh_Hans: 可选的自定义输出文件名，后缀名无需指定
+          label:
+            en_US: Output Filename
+            zh_Hans: 输出文件名
+          llm_description: ''
+          max: null
+          min: null
+          name: output_filename
+          options: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          md_text: ''
+          output_filename: ''
+        tool_configurations: {}
+        tool_parameters:
+          md_text:
+            type: mixed
+            value: '{{#prepare.markdown#}}'
+          output_filename:
+            type: mixed
+            value: '{{#prepare.name#}}'
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 4363
+        y: 0
+      positionAbsolute:
+        x: 4363
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: download
+      data:
+        type: end
+        title: Download and import into Knowledge
+        desc: ''
+        selected: false
+        outputs:
+        - variable: status
+          value_selector:
+          - prepare
+          - status
+          value_type: string
+        - variable: report
+          value_selector:
+          - prepare
+          - report
+          value_type: string
+        - variable: crawl_id
+          value_selector:
+          - ticket
+          - output
+          value_type: string
+        - variable: files
+          value_selector:
+          - save
+          - files
+          value_type: array[file]
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 4685
+        y: 0
+      positionAbsolute:
+        x: 4685
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    - id: paused
+      data:
+        type: end
+        title: Read the status before continuing
+        desc: ''
+        selected: false
+        outputs:
+        - variable: status
+          value_selector:
+          - prepare
+          - status
+          value_type: string
+        - variable: report
+          value_selector:
+          - prepare
+          - report
+          value_type: string
+        - variable: crawl_id
+          value_selector:
+          - ticket
+          - output
+          value_type: string
+      type: custom
+      width: 244
+      height: 150
+      position:
+        x: 4363
+        y: 230
+      positionAbsolute:
+        x: 4363
+        y: 230
+      sourcePosition: right
+      targetPosition: left
+      selected: false
+      zIndex: 0
+    edges:
+    - id: start-source-inputs
+      type: custom
+      source: start
+      sourceHandle: source
+      target: inputs
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: start
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: inputs-source-bad
+      type: custom
+      source: inputs
+      sourceHandle: source
+      target: bad
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: code
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: bad-true-fix
+      type: custom
+      source: bad
+      sourceHandle: 'true'
+      target: fix
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: bad-false-existing
+      type: custom
+      source: bad
+      sourceHandle: 'false'
+      target: existing
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: existing-false-crawl
+      type: custom
+      source: existing
+      sourceHandle: 'false'
+      target: crawl
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: crawl-source-ticket
+      type: custom
+      source: crawl
+      sourceHandle: source
+      target: ticket
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: tool
+        targetType: variable-aggregator
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: ticket-source-known
+      type: custom
+      source: ticket
+      sourceHandle: source
+      target: known
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: variable-aggregator
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: known-false-unclear
+      type: custom
+      source: known
+      sourceHandle: 'false'
+      target: unclear
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: existing-true-continuejob
+      type: custom
+      source: existing
+      sourceHandle: 'true'
+      target: continuejob
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: continuejob-source-ticket
+      type: custom
+      source: continuejob
+      sourceHandle: source
+      target: ticket
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: code
+        targetType: variable-aggregator
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: collectstart-source-pause
+      type: custom
+      source: collectstart
+      sourceHandle: source
+      target: pause
+      targetHandle: target
+      zIndex: 1002
+      data:
+        sourceType: loop-start
+        targetType: code
+        isInIteration: false
+        isInLoop: true
+        iteration_id: null
+        loop_id: collect
+    - id: pause-source-batch
+      type: custom
+      source: pause
+      sourceHandle: source
+      target: batch
+      targetHandle: target
+      zIndex: 1002
+      data:
+        sourceType: code
+        targetType: tool
+        isInIteration: false
+        isInLoop: true
+        iteration_id: null
+        loop_id: collect
+    - id: batch-source-merge
+      type: custom
+      source: batch
+      sourceHandle: source
+      target: merge
+      targetHandle: target
+      zIndex: 1002
+      data:
+        sourceType: tool
+        targetType: code
+        isInIteration: false
+        isInLoop: true
+        iteration_id: null
+        loop_id: collect
+    - id: merge-source-remember
+      type: custom
+      source: merge
+      sourceHandle: source
+      target: remember
+      targetHandle: target
+      zIndex: 1002
+      data:
+        sourceType: code
+        targetType: assigner
+        isInIteration: false
+        isInLoop: true
+        iteration_id: null
+        loop_id: collect
+    - id: known-true-collect
+      type: custom
+      source: known
+      sourceHandle: 'true'
+      target: collect
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: loop
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: collect-source-prepare
+      type: custom
+      source: collect
+      sourceHandle: source
+      target: prepare
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: loop
+        targetType: code
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: prepare-source-usable
+      type: custom
+      source: prepare
+      sourceHandle: source
+      target: usable
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: code
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: usable-true-save
+      type: custom
+      source: usable
+      sourceHandle: 'true'
+      target: save
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: save-source-download
+      type: custom
+      source: save
+      sourceHandle: source
+      target: download
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: tool
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    - id: usable-false-paused
+      type: custom
+      source: usable
+      sourceHandle: 'false'
+      target: paused
+      targetHandle: target
+      zIndex: 0
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+        iteration_id: null
+        loop_id: null
+    viewport:
+      x: 50
+      y: 135
+      zoom: 0.51

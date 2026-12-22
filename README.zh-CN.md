@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://marketplace.dify.ai/plugins/nstdata-dev/nstdata-crawl"><img alt="从 Dify 官方市场安装" src="https://img.shields.io/badge/%E4%BB%8E%20Dify%20%E5%AE%98%E6%96%B9%E5%B8%82%E5%9C%BA%E5%AE%89%E8%A3%85-375DFB?style=for-the-badge"></a>
   <a href="docs/install.zh-CN.md"><img alt="快速开始" src="https://img.shields.io/badge/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B-4F46E5?style=for-the-badge"></a>
-  <a href="docs/european-tenders.zh-CN.md"><img alt="招采工作流" src="https://img.shields.io/badge/%E6%8B%9B%E9%87%87%E5%B7%A5%E4%BD%9C%E6%B5%81-374151?style=for-the-badge"></a>
+  <a href="examples/workflows/README.zh-CN.md"><img alt="工作流模板" src="https://img.shields.io/badge/%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%A8%A1%E6%9D%BF-374151?style=for-the-badge"></a>
 </p>
 
 [English](README.md) · **简体中文**
@@ -45,31 +45,16 @@
 
 单页工具每次提交一次可能计费的抓取。多页任务可能按多页计费。插件会读取正文引用，最多返回 32,000 个 Unicode 字符，并标记截断。提交后超时不会自动再次抓取。[隐私与数据说明](plugin/PRIVACY.md)。[Nstdata 隐私政策](https://www.nstdata.io/privacy) · [插件支持邮箱](mailto:developer@nstdata.io)。
 
-## 导入欧洲招采工作流
+## 两个可导入的 Dify 工作流
 
-**[图文教程 · 下载模板、导入 Dify、验证结果、发布网页](docs/european-tenders.zh-CN.md)**
+[分步教程与下载](examples/workflows/README.zh-CN.md) · [English guide](examples/workflows/README.md)
 
-欧盟招标公告平台 TED 提供公告记录，Nstdata Crawl 核验原文。下面两个示例都是独立的对话流（Chatflow），无需另外配置大模型。
-
-| 你想知道什么 | 下载英文 Dify 模板 | 第一次运行会看到什么 |
+| 想解决的问题 | 导入文件 | 第一次运行 |
 | --- | --- | --- |
-| 最近有哪些采购方值得跟进？ | [Scout 即时查询](examples/workflows/european-tender-scout.marketplace.en.yml) | 输入 `MRI equipment`。TED 检索近期公告，Crawl 读最多两家买方的公告正文。卡片给出买方、截止时间、原文链接，并说明正文是否得到核验。 |
-| 上次看过的品类，今天有哪些变化？ | [Watch 品类订阅](examples/workflows/european-tender-watch.marketplace.en.yml) | 输入 `Follow MRI equipment` 建立基线，之后在同一对话输入 `Check for updates`。有变更时可对照前后两份公告。 |
+| 如何让知识库的回答能追溯到原文？ | [网页转知识库助手](examples/workflows/website-to-knowledge-base.marketplace.en.yml) | 从一个文档网址读取最多 3 页，下载带出处的 Markdown，人工核对后导入 Dify 知识库。[文件节选](examples/results/knowledge-sample.md) |
+| 这家企业值得联系吗？ | [B2B 客户开发助手](examples/workflows/b2b-prospect-research.marketplace.en.yml) | DeepSeek 根据官网原文分析合作机会和反对理由。证据不足时暂缓起草。[报告和英文邮件样例](examples/results/prospect-brief.md) |
 
-表中模板适用于官方市场版 0.3.0。点击文件页的 **Download raw file**，然后在 **工作室 → 导入应用 → 从文件** 选择下载的 `.yml`。选好工作区凭据后，在 **预览** 输入表中指令。Watch 需要手动检查，定时推送需另配任务。使用 GitHub 发行包的用户请从上方教程选择对应模板。
-
-<details>
-<summary>查看 Watch 运行截图：投标截止日变更前后</summary>
-
-历史示例中，一家捷克医院把投标截止日期从 **2026 年 12 月 31 日**延到 **2027 年 1 月 6 日**。导入指南提供两条回放指令，可查看这次变更和原文链接。
-
-<img src="docs/images/quickstart/watch-result.png" alt="Dify Watch 运行结果：一条新增公告、一条延期公告及 TED 原文链接" width="700">
-
-</details>
-
-![Scout 工作流英文图解](docs/images/en/05-europe-flow.png)
-
-[医疗设备示例](examples/results/mri-equipment.zh-CN.md) · [建筑消防示例](examples/results/fire-alarm-installation.zh-CN.md)
+两个模板都使用市场版 Nstdata Crawl。第一个另需 Markdown Exporter，第二个另需 DeepSeek 模型插件和模型密钥。下载对应的英文 `.yml` 或 `.ifpkg`，在 Dify 工作室导入任意一种格式。模板不会自动写入知识库或发送邮件。
 
 ## 开发与打包
 

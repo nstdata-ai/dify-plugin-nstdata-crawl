@@ -12,7 +12,7 @@ Open **Marketplace** in Dify and search for **Nstdata Crawl**. If the search is 
 
 ## 2. Install it in your workspace
 
-Click **Install** and confirm the target workspace. If an older version is installed, update **nstdata-crawl** to **0.3.0** in that workspace’s plugin manager. For self-hosted deployments, Marketplace lists **Dify 1.20.0** as the minimum version.
+Click **Install** and confirm the target workspace. If an older version is installed, update **nstdata-crawl** to **0.3.0 or later** in that workspace’s plugin manager. For self-hosted deployments, Marketplace lists **Dify 1.20.0** as the minimum version.
 
 Open **Integrations → Tools → Tool Plugin → nstdata-crawl** and check for five tools.
 
@@ -39,6 +39,27 @@ Open **API Key Authorization Configuration** on the installed plugin. Give the c
 **Test a dynamic page (0.3.0).** Select the same **Scrape webpage** node on the canvas and change the URL to `https://quotes.toscrape.com/js/`. In that node’s settings, enable **Render JavaScript** and set **JS wait (ms)** to `5000`. Run again and look for a quotation and its author in the mapped `markdown` output. The setting applies to this node.
 
 After the test, [import Website to Knowledge Base or B2B Website Research and Email Drafts](../examples/workflows/README.md). Import the app separately and configure the exporter or model required by your workflow.
+
+### Crawl options in 0.4.0
+
+Set these in **Scrape webpage**, **Webpage to knowledge document**, **Extract product quote** or **Crawl website**. Options apply only to new submissions. Existing workflows keep their defaults. Looking up a task does not resubmit it.
+
+| Setting | How to use it |
+| --- | --- |
+| Proxy Country | Enter a two-letter code such as `US`, `DE` or `JP`. Leave blank for default routing. Proxy traffic may incur separate charges. Language and cookies can also affect the region a site displays. |
+| Remove Selectors | Enter CSS selectors such as `nav, footer, .ad` to remove matching elements before extraction. |
+| Wait for Selector | Enable **Render JavaScript**, then enter a CSS selector. You can also set the render wait time. The selector is ignored when rendering is off. |
+| Use Cookies | Off by default. Save authorized cookies in a dedicated credential and keep them out of the workflow. |
+
+**Try a dynamic page.** Use `https://quotes.toscrape.com/js/`, set country to `US`, enable JavaScript with a `3000` ms wait, wait for `.quote` and remove `.tags`. Look for quotes and authors without the tag list. This public page needs no login.
+
+**Optional cookie example.** Create a separate plugin credential in Dify, enter your API key and save the following example in **Cookies JSON (optional)**. Select this credential on the tool and enable **Use cookies**.
+
+```json
+[{"domain":"quotes.toscrape.com","name":"locale","value":"en"}]
+```
+
+Each entry requires `domain`, `name` and `value`. Submissions require HTTPS on port 443 and an exact hostname match. The path defaults to `/`, `httpOnly` defaults to `true`, and `secure` must be `true`. Site crawls apply settings to the crawl. Enabling cookies shares them with Nstdata for requests to the target. Use only authorized, low-privilege, short-lived cookies. Avoid personal sessions. Restrict access to the credential and results because websites can return private data.
 
 ## Alternative installation methods
 

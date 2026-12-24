@@ -1,4 +1,6 @@
 """The two read paths used by the single-page tool on Nstdata's stateless MCP server."""
+import json
+import re
 from ipaddress import ip_address
 from time import monotonic
 from urllib.parse import urlsplit
@@ -124,12 +126,78 @@ def render_options(parameters):
     if enabled not in (True, "true"):
         raise CrawlError("Invalid JS rendering setting.")
     wait = integer_option(parameters.get("wait_ms", 5000), "JS wait (ms)", 1000, 30000)
-    return {"jsRender": {"waitFor": wait}, **({"timeout": wait + 10000} if wait > 20000 else {})}
+    rendering = {"waitFor": wait}
+    selector = option_text(parameters, "wait_for_selector")
+    if len(selector) > 8192:
+        raise CrawlError("Use a CSS selector of at most 8192 characters.")
+    if selector:
+        rendering["waitForSelector"] = selector
+    return {"jsRender": rendering, **({"timeout": wait + 10000} if wait > 20000 else {})}
 
 
-def scrape(key: str, url: str, parameters=None) -> tuple[str, bool]:
+def cookies_for_url(raw, url=None):
+    error = "Use a Cookies JSON array with name, value and the exact HTTPS domain in your credential."
+    if not isinstance(raw, str) or len(raw) > 32768:
+        raise CrawlError(error)
+    try:
+        entries = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise CrawlError(error) from None
+    if not isinstance(entries, list) or not 1 <= len(entries) <= 100:
+        raise CrawlError(error)
+    target = urlsplit(url) if url else None
+    if target and (target.scheme != "https" or target.port not in (443, None)):
+        raise CrawlError("Cookies require HTTPS on port 443.")
+    cookies = []
+    for item in entries:
+        if not isinstance(item, dict) or item.keys() - {"name", "value", "domain", "path", "secure", "httpOnly"}:
+            raise CrawlError(error)
+        name, value, domain = item.get("name"), item.get("value"), item.get("domain")
+        path, http_only = item.get("path", "/"), item.get("httpOnly", True)
+        if (not isinstance(domain, str) or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z][a-z0-9-]+", domain, re.I | re.ASCII)
+                or (target and domain.lower() != target.hostname)
+                or (cookies and cookies[0]["domain"] != domain.lower())
+                or not isinstance(name, str) or not re.fullmatch(r"[!#$%&'*+.^_`|~0-9a-zA-Z-]+", name)
+                or not isinstance(value, str) or len(value) > 8192 or re.search(r'[^!-~]|[",;\\]', value)
+                or not isinstance(path, str) or not path.startswith("/") or re.search(r"[^!-~]|;", path)
+                or not isinstance(http_only, bool) or item.get("secure", True) is not True):
+            raise CrawlError(error)
+        cookies.append(dict(domain=domain.lower(), name=name, value=value, path=path, httpOnly=http_only, secure=True))
+    return cookies
+
+
+def option_text(parameters, name):
+    value = parameters.get(name)
+    if value is None:
+        return ""
+    if not isinstance(value, str):
+        raise CrawlError("Use text for the country and CSS selectors.")
+    return value.strip()
+
+
+def submission_options(url, parameters, cookie_secret):
+    options = render_options(parameters)
+    country = option_text(parameters, "proxy_country")
+    if country:
+        if not re.fullmatch("[A-Za-z]{2}", country):
+            raise CrawlError("Enter a two-letter proxy country code or leave it empty.")
+        options["proxy"] = {"country": country.upper()}
+    selectors = [s.strip() for s in option_text(parameters, "remove_selectors").splitlines() if s.strip()]
+    if len(selectors) > 100 or any(len(s) > 8192 for s in selectors):
+        raise CrawlError("Use up to 100 CSS selectors of at most 8192 characters each.")
+    if selectors:
+        options["removeSelectors"] = selectors
+    use_cookies = parameters.get("use_cookies")
+    if use_cookies is True or use_cookies == "true":
+        options["cookies"] = cookies_for_url(cookie_secret, url)
+    elif use_cookies not in (False, "false", None, ""):
+        raise CrawlError("Invalid cookie setting.")
+    return options
+
+
+def scrape(key: str, url: str, parameters=None, cookie_secret=None) -> tuple[str, bool]:
     target = public_url(url)
-    options = {"onlyMainContent": True, "timeout": 30000, **render_options(parameters or {})}
+    options = {"onlyMainContent": True, "timeout": 30000, **submission_options(target, parameters or {}, cookie_secret)}
     deadline = monotonic() + 60
     with connection(key) as client:
         page = call_tool(client, SCRAPE, {

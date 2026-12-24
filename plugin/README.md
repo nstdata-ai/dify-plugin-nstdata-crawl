@@ -38,3 +38,24 @@ The plugin requests main content in Markdown. Some pages have no readable text. 
 [Source repository](https://github.com/nstdata-ai/dify-plugin-nstdata-crawl) · [Remote MCP documentation](https://github.com/nstdata-ai/nstdata-mcp-server/blob/main/docs/remote.md) · [Privacy](PRIVACY.md) · [Chinese README](readme/README_zh_Hans.md)
 
 Plugin support: [developer@nstdata.io](mailto:developer@nstdata.io). [Nstdata Privacy Policy](https://www.nstdata.io/privacy).
+
+### Crawl options in 0.4.0
+
+Set these in **Scrape webpage**, **Webpage to knowledge document**, **Extract product quote** or **Crawl website**. Options apply only to new submissions. Existing workflows keep their defaults. Looking up a task does not resubmit it.
+
+| Setting | How to use it |
+| --- | --- |
+| Proxy Country | Enter a two-letter code such as `US`, `DE` or `JP`. Leave blank for default routing. Proxy traffic may incur separate charges. Language and cookies can also affect the region a site displays. |
+| Remove Selectors | Enter CSS selectors such as `nav, footer, .ad` to remove matching elements before extraction. |
+| Wait for Selector | Enable **Render JavaScript**, then enter a CSS selector. You can also set the render wait time. The selector is ignored when rendering is off. |
+| Use Cookies | Off by default. Save authorized cookies in a dedicated credential and keep them out of the workflow. |
+
+**Try a dynamic page.** Use `https://quotes.toscrape.com/js/`, set country to `US`, enable JavaScript with a `3000` ms wait, wait for `.quote` and remove `.tags`. Look for quotes and authors without the tag list. This public page needs no login.
+
+**Optional cookie example.** Create a separate plugin credential in Dify, enter your API key and save the following example in **Cookies JSON (optional)**. Select this credential on the tool and enable **Use cookies**.
+
+```json
+[{"domain":"quotes.toscrape.com","name":"locale","value":"en"}]
+```
+
+Each entry requires `domain`, `name` and `value`. Submissions require HTTPS on port 443 and an exact hostname match. The path defaults to `/`, `httpOnly` defaults to `true`, and `secure` must be `true`. Site crawls apply settings to the crawl. Enabling cookies shares them with Nstdata for requests to the target. Use only authorized, low-privilege, short-lived cookies. Avoid personal sessions. Restrict access to the credential and results because websites can return private data.

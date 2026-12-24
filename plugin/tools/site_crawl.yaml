@@ -49,6 +49,37 @@ parameters:
     min: 0
     max: 10
     precision: 0
+  - name: proxy_country
+    type: string
+    form: form
+    label:
+      en_US: Proxy country
+      zh_Hans: 代理国家
+    human_description:
+      en_US: Two-letter code such as US, DE or JP. Leave empty for automatic routing. Proxy traffic may be billed separately.
+      zh_Hans: 填写 US、DE 或 JP 等两位国家代码，留空自动选择。代理流量可能另行计费。
+    llm_description: Optional two-letter exit country code.
+  - name: use_cookies
+    type: boolean
+    form: form
+    default: false
+    label:
+      en_US: Use cookies
+      zh_Hans: 使用 Cookie
+    human_description:
+      en_US: Send authorized cookies from the workspace credential to Crawl for this exact HTTPS host.
+      zh_Hans: 使用凭据中已获授权的 Cookie，限匹配的 HTTPS 主机。
+    llm_description: Use only the saved credential for an authorized HTTPS host.
+  - name: remove_selectors
+    type: string
+    form: form
+    label:
+      en_US: Remove selectors
+      zh_Hans: 移除网页元素
+    human_description:
+      en_US: CSS selectors for elements to remove before extraction, e.g. nav, footer, .ad
+      zh_Hans: 提取前移除匹配的元素，可填写 nav, footer, .ad 等 CSS 选择器。
+    llm_description: CSS selectors for unwanted page elements.
   - name: js_render
     type: boolean
     form: form
@@ -74,6 +105,19 @@ parameters:
     min: 1000
     max: 30000
     precision: 0
+    show_on:
+      - variable: js_render
+        value: "true"
+  - name: wait_for_selector
+    type: string
+    form: form
+    label:
+      en_US: Wait for selector
+      zh_Hans: 等待指定元素出现
+    human_description:
+      en_US: Optional CSS selector such as .product-price. Only used with JavaScript rendering.
+      zh_Hans: 选填 CSS 选择器，例如 .product-price。仅在 JS 渲染开启时生效。
+    llm_description: Wait for this CSS selector during JavaScript rendering.
     show_on:
       - variable: js_render
         value: "true"

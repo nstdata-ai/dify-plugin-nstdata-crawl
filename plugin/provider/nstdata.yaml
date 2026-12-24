@@ -20,6 +20,15 @@ credentials_for_provider:
       en_US: Use a key with Crawl access. Scrapes use your account's credits.
       zh_Hans: 请填写已开通 Crawl 的密钥。抓取使用该账户的额度。
     url: https://app.nstdata.io/
+  cookie_secret:
+    type: secret-input
+    required: false
+    label:
+      en_US: Cookies JSON (optional)
+      zh_Hans: Cookie JSON（可选）
+    help:
+      en_US: Store a JSON array with domain, name and value for one HTTPS host. Enable Use cookies on the tool to send it to Crawl.
+      zh_Hans: 填写同一 HTTPS 主机的 JSON 数组，每项含 domain、name、value。仅在工具启用「使用 Cookie」时发送给 Crawl。
 tools:
   - tools/scrape.yaml
   - tools/knowledge_document.yaml

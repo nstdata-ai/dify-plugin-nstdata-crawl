@@ -31,3 +31,24 @@
 工具共用工作区凭据。提交新任务时可打开「JS 渲染」并填写 1000–30000 毫秒的等待时间，默认 5000 毫秒。渲染默认关闭。知识库索引和多个商品间的比较可以接在工具下游。
 
 插件支持邮箱为 [developer@nstdata.io](mailto:developer@nstdata.io)。[插件数据处理说明](../PRIVACY.md) · [Nstdata 隐私政策](https://www.nstdata.io/privacy)。
+
+### 0.4.0 的抓取选项
+
+在「抓取网页」「网页转知识库文档」「提取商品报价」或「多页抓取网站」的设置中配置以下选项。选项只在新提交的任务中生效，查询已有任务不会重新抓取。旧工作流可沿用原配置。
+
+| 选项 | 用法 |
+| --- | --- |
+| 代理国家 · Proxy Country | 填写两位国家代码，如 `US`、`DE` 或 `JP`。留空沿用服务默认路由。代理流量可能单独计费，网站也可能根据语言或 Cookie 选择地区。 |
+| 移除网页元素 · Remove Selectors | 填写 CSS 选择器，如 `nav, footer, .ad`，在提取前移除匹配的内容。 |
+| 等待指定元素出现 · Wait for Selector | 先开启 JS 渲染，再填写 CSS 选择器。可与渲染等待时间一起使用。关闭 JS 时忽略此设置。 |
+| 使用 Cookie · Use Cookies | 默认关闭。只在你有权访问的站点使用专用凭据，避免把 Cookie 写进工作流。 |
+
+**试一次动态网页。** 输入 `https://quotes.toscrape.com/js/`，代理国家填 `US`，开启 JS 渲染并设为 `3000` 毫秒，等待 `.quote`，移除 `.tags`。运行后检查正文中的作者和名言，标签栏应已移除。这个公开示例无需登录。
+
+**可选的 Cookie 示例。** 在 Dify 的插件授权配置中添加一份专用凭据，填写 API Key，在 **Cookie JSON（可选）** 中保存下面的示例。选择这份凭据并在工具里打开 **使用 Cookie**。
+
+```json
+[{"domain":"quotes.toscrape.com","name":"locale","value":"en"}]
+```
+
+每项必须有 `domain`、`name`、`value`。只接受与提交网址主机名完全匹配的域名、HTTPS 和默认端口 443。默认 `path` 为 `/`，`httpOnly` 为 `true`，`secure` 必须为 `true`。多页任务会将设置用于站点抓取。启用后，Nstdata 会收到 Cookie 并用于向目标站点发送请求。只使用低权限、短期 Cookie，避免个人登录凭证。限制可使用凭据和查看结果的成员，网页可能回显私人数据。

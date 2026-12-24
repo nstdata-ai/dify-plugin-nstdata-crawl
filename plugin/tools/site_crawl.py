@@ -2,17 +2,18 @@ from time import monotonic
 
 from dify_plugin import Tool
 
-from crawl import CrawlError, call_tool, connection, integer_option, public_url, render_options
+from crawl import CrawlError, call_tool, connection, integer_option, public_url, submission_options
 
 
 class SiteCrawl(Tool):
     def _invoke(self, tool_parameters):
+        url = public_url(tool_parameters.get("url"))
         args = {
-            "url": public_url(tool_parameters.get("url")),
+            "url": url,
             "maxPages": integer_option(tool_parameters.get("max_pages", 3), "Max pages", 1, 10),
             "maxDepth": integer_option(tool_parameters.get("max_depth", 1), "Max depth", 0, 10),
             "formats": ["markdown"],
-            "options": {"onlyMainContent": False, **render_options(tool_parameters)},
+            "options": {"onlyMainContent": False, **submission_options(url, tool_parameters, self.runtime.credentials.get("cookie_secret"))},
         }
         with connection(self.runtime.credentials.get("api_key", "")) as client:
             result = call_tool(client, "nstdata_crawl_start", args, monotonic() + 45)
